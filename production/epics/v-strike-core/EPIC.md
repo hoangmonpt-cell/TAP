@@ -26,7 +26,7 @@ Triển khai khung cơ chế gameplay nền tảng cho V-Strike trên Unity 6 (U
 | ID | Title | Layer | Type | Estimate | Status | File |
 |---|---|---|---|---|---|---|
 | STORY-001 | First-Person Camera & Locomotion Controller | Foundation | Logic/Feel | M | Complete | `production/epics/v-strike-core/story-001-fps-controller.md` |
-| STORY-002 | Tactical Gunplay & Dynamic Spread Simulation | Core | Logic/Feel | M | Ready | `production/epics/v-strike-core/story-002-tactical-gunplay.md` |
+| STORY-002 | Tactical Gunplay & Dynamic Spread Simulation | Core | Logic/Feel | M | Complete | `production/epics/v-strike-core/story-002-tactical-gunplay.md` |
 | STORY-003 | Agent Tactical Abilities (Smoke & Dash) | Core | Logic/Feel | M | Ready | `production/epics/v-strike-core/story-003-agent-abilities.md` |
 | STORY-004 | Spike Plant & Defusal Round Lifecycle | Feature | Logic | M | Ready | `production/epics/v-strike-core/story-004-spike-mechanics.md` |
 | STORY-005 | Tactical AI Bot Navigation & Perception | Feature | Logic | L | Ready | `production/epics/v-strike-core/story-005-ai-combat-bots.md` |
