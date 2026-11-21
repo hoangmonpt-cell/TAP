@@ -30,7 +30,7 @@ Triển khai khung cơ chế gameplay nền tảng cho V-Strike trên Unity 6 (U
 | STORY-003 | Agent Tactical Abilities (Smoke & Dash) | Core | Logic/Feel | M | Complete | `production/epics/v-strike-core/story-003-agent-abilities.md` |
 | STORY-004 | Spike Plant & Defusal Round Lifecycle | Feature | Logic | M | Complete | `production/epics/v-strike-core/story-004-spike-mechanics.md` |
 | STORY-005 | Tactical AI Bot Navigation & Perception | Feature | Logic | L | Complete | `production/epics/v-strike-core/story-005-ai-combat-bots.md` |
-| STORY-006 | Tactical HUD, Reticle & Hit-Marker Feedback | Presentation | UI | S | Ready | `production/epics/v-strike-core/story-006-tactical-hud.md` |
+| STORY-006 | Tactical HUD, Reticle & Hit-Marker Feedback | Presentation | UI | S | Complete | `production/epics/v-strike-core/story-006-tactical-hud.md` |
 
 ## Definition of Done
 
