@@ -13,6 +13,7 @@ using VStrike.Abilities;
 using VStrike.Round;
 using VStrike.AI;
 using VStrike.UI;
+using Unity.AI.Navigation;
 
 namespace VStrike.Editor
 {
@@ -111,6 +112,11 @@ namespace VStrike.Editor
             CreateAIBot("Bot_A_Site_Anchor", new Vector3(25f, 1f, 24f), Team.Defenders, BotRole.Sentinel);
             CreateAIBot("Bot_Mid_Sniper", new Vector3(0f, 1f, 28f), Team.Defenders, BotRole.Duelist);
             CreateAIBot("Bot_B_Site_Defender", new Vector3(-25f, 1f, 25f), Team.Defenders, BotRole.Controller);
+
+            // 13. Auto-bake NavMesh for AI Navigation
+            NavMeshSurface navSurface = mapRoot.AddComponent<NavMeshSurface>();
+            navSurface.collectObjects = CollectObjects.All;
+            navSurface.BuildNavMesh();
 
             // Save Scene
             if (!AssetDatabase.IsValidFolder("Assets/Scenes"))

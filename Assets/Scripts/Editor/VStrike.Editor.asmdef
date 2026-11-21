@@ -3,7 +3,8 @@
     "rootNamespace": "VStrike.Editor",
     "references": [
         "VStrike.Core",
-        "Unity.TextMeshPro"
+        "Unity.TextMeshPro",
+        "Unity.AI.Navigation"
     ],
     "includePlatforms": [
         "Editor"
