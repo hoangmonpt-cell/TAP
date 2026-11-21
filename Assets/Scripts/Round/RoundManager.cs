@@ -53,7 +53,7 @@ namespace VStrike.Round
         {
             if (_spike == null)
             {
-                _spike = FindFirstObjectByType<SpikeController>();
+                _spike = FindAnyObjectByType<SpikeController>();
             }
 
             HookSpikeEvents();

@@ -33,7 +33,7 @@ namespace VStrike.Editor
             {
                 if (EditorApplication.isPlayingOrWillChangePlaymode) return;
 
-                if (Object.FindFirstObjectByType<ValorantHUDController>() == null)
+                if (Object.FindAnyObjectByType<ValorantHUDController>() == null)
                 {
                     Debug.Log("<color=cyan>[V-Strike]</color> Auto-installing official 7-Zone Valorant HUD into current scene...");
                     InjectUIToCurrentScene();
@@ -52,7 +52,7 @@ namespace VStrike.Editor
             // 1. Locate player or create one
             GameObject playerGo = GameObject.Find("Player_Agent");
             if (playerGo == null) playerGo = GameObject.FindWithTag("Player");
-            if (playerGo == null) playerGo = Object.FindFirstObjectByType<PlayerMovement>()?.gameObject;
+            if (playerGo == null) playerGo = Object.FindAnyObjectByType<PlayerMovement>()?.gameObject;
 
             if (playerGo == null)
             {
@@ -64,8 +64,8 @@ namespace VStrike.Editor
             Damageable damageable = playerGo.GetComponent<Damageable>() ?? playerGo.AddComponent<Damageable>();
             WeaponController weapon = playerGo.GetComponentInChildren<WeaponController>();
             AbilityManager abilities = playerGo.GetComponent<AbilityManager>() ?? playerGo.AddComponent<AbilityManager>();
-            RoundManager roundManager = Object.FindFirstObjectByType<RoundManager>();
-            SpikeController spike = Object.FindFirstObjectByType<SpikeController>();
+            RoundManager roundManager = Object.FindAnyObjectByType<RoundManager>();
+            SpikeController spike = Object.FindAnyObjectByType<SpikeController>();
 
             // Remove legacy canvas if present to prevent duplication
             Transform legacyHud = playerGo.transform.Find("Tactical_Master_HUD");

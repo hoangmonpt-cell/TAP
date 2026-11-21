@@ -13,6 +13,7 @@ using VStrike.Abilities;
 using VStrike.Round;
 using VStrike.AI;
 using VStrike.UI;
+using UnityEngine.UIElements;
 using Unity.AI.Navigation;
 
 namespace VStrike.Editor

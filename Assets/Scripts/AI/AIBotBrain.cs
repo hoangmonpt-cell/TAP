@@ -44,8 +44,8 @@ namespace VStrike.AI
 
         private void Start()
         {
-            _activeSpike = Object.FindFirstObjectByType<SpikeController>();
-            _roundManager = Object.FindFirstObjectByType<RoundManager>();
+            _activeSpike = Object.FindAnyObjectByType<SpikeController>();
+            _roundManager = Object.FindAnyObjectByType<RoundManager>();
 
             if (_agentController.Team == Team.Attackers)
             {
@@ -67,7 +67,7 @@ namespace VStrike.AI
         private void LookForEnemies()
         {
             // Scan for all combat entities
-            AIAgentController[] otherBots = Object.FindObjectsByType<AIAgentController>(FindObjectsSortMode.None);
+            AIAgentController[] otherBots = Object.FindObjectsByType<AIAgentController>();
             Transform spottedEnemy = null;
 
             for (int i = 0; i < otherBots.Length; i++)
