@@ -4,8 +4,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
-using TMPro;
+using UnityEngine.UIElements;
 using VStrike.Player;
 using VStrike.Weapons;
 using VStrike.Combat;
@@ -13,7 +12,6 @@ using VStrike.Abilities;
 using VStrike.Round;
 using VStrike.AI;
 using VStrike.UI;
-using UnityEngine.UIElements;
 using Unity.AI.Navigation;
 
 namespace VStrike.Editor
@@ -363,60 +361,6 @@ namespace VStrike.Editor
             vHud.BindPlayer(damageable, weapon, abilities, roundManager, spike);
 
             return playerGo;
-        }
-
-        private static GameObject CreateUIElement(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 anchoredPos, Vector2 size)
-        {
-            GameObject go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            RectTransform rect = go.AddComponent<RectTransform>();
-            rect.anchorMin = anchorMin;
-            rect.anchorMax = anchorMax;
-            rect.anchoredPosition = anchoredPos;
-            rect.sizeDelta = size;
-            return go;
-        }
-
-        private static GameObject CreateUIText(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 anchoredPos, Vector2 size)
-        {
-            GameObject go = CreateUIElement(name, parent, anchorMin, anchorMax, anchoredPos, size);
-            TextMeshProUGUI tmp = go.AddComponent<TextMeshProUGUI>();
-            tmp.raycastTarget = false;
-            return go;
-        }
-
-        private static RectTransform CreateCrosshairLine(string name, Transform parent, Vector2 pos, Vector2 size)
-        {
-            GameObject line = CreateUIElement(name, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), pos, size);
-            Image img = line.AddComponent<Image>();
-            img.color = new Color(0.2f, 1f, 0.4f, 0.95f); // Bright Tactical Green
-            img.raycastTarget = false;
-            return line.GetComponent<RectTransform>();
-        }
-
-        private static Slider CreateSimpleBar(string name, Transform parent, Vector2 anchoredPos, Vector2 size, Color fillColor)
-        {
-            GameObject barGo = CreateUIElement(name, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), anchoredPos, size);
-            Slider slider = barGo.AddComponent<Slider>();
-
-            // Background
-            GameObject bgGo = CreateUIElement("Background", barGo.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            Image bgImg = bgGo.AddComponent<Image>();
-            bgImg.color = new Color(0.1f, 0.12f, 0.15f, 0.8f);
-
-            // Fill Area
-            GameObject fillArea = CreateUIElement("Fill Area", barGo.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            GameObject fillGo = CreateUIElement("Fill", fillArea.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            Image fillImg = fillGo.AddComponent<Image>();
-            fillImg.color = fillColor;
-
-            slider.targetGraphic = fillImg;
-            slider.fillRect = fillGo.GetComponent<RectTransform>();
-            slider.minValue = 0f;
-            slider.maxValue = 1f;
-            slider.value = 1f;
-
-            return slider;
         }
 
         private static GameObject CreateAIBot(string name, Vector3 pos, Team team, BotRole role)
