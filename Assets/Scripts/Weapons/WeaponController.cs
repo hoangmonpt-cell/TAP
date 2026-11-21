@@ -21,6 +21,7 @@ namespace VStrike.Weapons
         [SerializeField] private PlayerMovement _playerMovement;
         [SerializeField] private Transform _muzzleTransform;
         [SerializeField] private LineRenderer _tracerPrefab;
+        [SerializeField] private FPSWeaponViewmodel _viewmodel;
 
         private int _currentAmmoInMag;
         private int _currentReserveAmmo;
@@ -35,6 +36,7 @@ namespace VStrike.Weapons
         public int ReserveAmmo => _currentReserveAmmo;
         public bool IsReloading => _isReloading;
         public float ReloadProgress => _reloadProgress;
+        public FPSWeaponViewmodel Viewmodel => _viewmodel;
 
         public float CurrentSpreadAngle
         {
@@ -58,6 +60,7 @@ namespace VStrike.Weapons
             if (_firingCamera == null) _firingCamera = Camera.main;
             if (_fpsCamera == null) _fpsCamera = GetComponentInParent<FPSCamera>();
             if (_playerMovement == null) _playerMovement = GetComponentInParent<PlayerMovement>();
+            if (_viewmodel == null) _viewmodel = GetComponentInChildren<FPSWeaponViewmodel>();
 
             InitializeAmmo();
         }
@@ -66,6 +69,11 @@ namespace VStrike.Weapons
         {
             _weaponData = data;
             InitializeAmmo();
+
+            if (_viewmodel != null && _weaponData != null && _weaponData.WeaponPrefab != null)
+            {
+                _viewmodel.AttachWeaponModel(_weaponData.WeaponPrefab);
+            }
         }
 
         public void InitializeAmmo()

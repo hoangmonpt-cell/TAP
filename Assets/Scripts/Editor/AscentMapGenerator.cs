@@ -334,14 +334,22 @@ namespace VStrike.Editor
             camGo.AddComponent<AudioListener>();
             FPSCamera fpsCam = camGo.AddComponent<FPSCamera>();
 
-            GameObject weaponGo = new GameObject("Vandal_Rifle");
+            GameObject weaponGo = new GameObject("FPS_Weapon_Viewmodel");
             weaponGo.transform.parent = camGo.transform;
-            weaponGo.transform.localPosition = new Vector3(0.25f, -0.2f, 0.5f);
+            weaponGo.transform.localPosition = new Vector3(0.38f, -0.32f, 0.65f);
+            weaponGo.transform.localEulerAngles = new Vector3(-5.0f, -8.0f, 2.0f);
             WeaponController weapon = weaponGo.AddComponent<WeaponController>();
+            FPSWeaponViewmodel viewmodel = weaponGo.AddComponent<FPSWeaponViewmodel>();
 
-            WeaponData vandalData = ScriptableObject.CreateInstance<WeaponData>();
-            vandalData.Initialize("Vandal", 0.105f, 160f, 40f, 34f, 25, 75, 2.2f);
-            weapon.EquipWeaponData(vandalData);
+            // Load or create weapon data with PolyOne prefab
+            WeaponData pistolData = AssetDatabase.LoadAssetAtPath<WeaponData>("Assets/Data/Weapons/Classic.asset");
+            if (pistolData == null)
+            {
+                pistolData = ScriptableObject.CreateInstance<WeaponData>();
+                GameObject pistolPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/PolyOne/Free Gun/Prefabs/FN_Five_Seven.prefab");
+                pistolData.Initialize("Classic", WeaponCategory.Sidearm, 0, 0.148f, 78f, 26f, 22f, 12, 36, 1.5f, false, false, pistolPrefab);
+            }
+            weapon.EquipWeaponData(pistolData);
 
             SerializedObject pMovSO = new SerializedObject(movement);
             pMovSO.FindProperty("_characterController").objectReferenceValue = cc;
