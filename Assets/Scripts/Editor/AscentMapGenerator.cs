@@ -372,10 +372,27 @@ namespace VStrike.Editor
             camGo.AddComponent<AudioListener>();
             FPSCamera fpsCam = camGo.AddComponent<FPSCamera>();
 
+            // Dedicated First-Person Weapon Camera (Layer 8) matching Valorant architecture
+            const int WEAPON_LAYER = 8;
+            cam.cullingMask = ~(1 << WEAPON_LAYER);
+
+            GameObject weaponCamGo = new GameObject("FPS_Weapon_Camera");
+            weaponCamGo.transform.parent = camGo.transform;
+            weaponCamGo.transform.localPosition = Vector3.zero;
+            weaponCamGo.transform.localRotation = Quaternion.identity;
+            Camera weaponCam = weaponCamGo.AddComponent<Camera>();
+            weaponCam.fieldOfView = 65f;
+            weaponCam.nearClipPlane = 0.01f;
+            weaponCam.farClipPlane = 10f;
+            weaponCam.clearFlags = CameraClearFlags.Depth;
+            weaponCam.depth = cam.depth + 1;
+            weaponCam.cullingMask = 1 << WEAPON_LAYER;
+
             GameObject weaponGo = new GameObject("FPS_Weapon_Viewmodel");
-            weaponGo.transform.parent = camGo.transform;
-            weaponGo.transform.localPosition = new Vector3(0.18f, -0.10f, 0.45f);
-            weaponGo.transform.localEulerAngles = new Vector3(-2.5f, -6.0f, 0f);
+            weaponGo.layer = WEAPON_LAYER;
+            weaponGo.transform.parent = weaponCamGo.transform;
+            weaponGo.transform.localPosition = new Vector3(0.245f, -0.145f, 0.55f);
+            weaponGo.transform.localEulerAngles = new Vector3(-3.5f, -6.5f, 1.0f);
             WeaponController weapon = weaponGo.AddComponent<WeaponController>();
             FPSWeaponViewmodel viewmodel = weaponGo.AddComponent<FPSWeaponViewmodel>();
 

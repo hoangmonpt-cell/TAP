@@ -16,11 +16,11 @@ namespace VStrike.Weapons
     public class FPSWeaponViewmodel : MonoBehaviour
     {
         [Header("Valorant Reference Transform Starter")]
-        [Tooltip("Base local position relative to FPS Camera (calibrated raised view: x=0.18, y=-0.10, z=0.45)")]
-        [SerializeField] private Vector3 _defaultLocalPosition = new Vector3(0.18f, -0.10f, 0.45f);
+        [Tooltip("Base local position relative to FPS Weapon Camera (Valorant ref: x=0.245, y=-0.145, z=0.55)")]
+        [SerializeField] private Vector3 _defaultLocalPosition = new Vector3(0.245f, -0.145f, 0.55f);
         
-        [Tooltip("Base local euler angles (calibrated raised view: x=-2.5, y=-6.0, z=0.0)")]
-        [SerializeField] private Vector3 _defaultLocalEuler = new Vector3(-2.5f, -6.0f, 0.0f);
+        [Tooltip("Base local euler angles (Valorant ref: x=-3.5, y=-6.5, z=1.0)")]
+        [SerializeField] private Vector3 _defaultLocalEuler = new Vector3(-3.5f, -6.5f, 1.0f);
 
         [Header("Model Scale")]
         [SerializeField] private Vector3 _viewmodelScale = new Vector3(1f, 1f, 1f);
@@ -139,24 +139,39 @@ namespace VStrike.Weapons
                 litShader = Shader.Find("Standard") ?? Shader.Find("Diffuse");
             }
 
-            // Sleeve material: dark tactical slate blue (#1E2638)
+            // Sleeve material: Agent white/ice combat suit (#E6ECF5)
             Material sleeveMat = new Material(litShader);
-            sleeveMat.color = new Color(0.12f, 0.15f, 0.22f);
+            sleeveMat.color = new Color(0.85f, 0.88f, 0.92f);
 
-            // Glove material: dark leather (#151515)
+            // Glove material: Matte charcoal leather (#18181A)
             Material gloveMat = new Material(litShader);
-            gloveMat.color = new Color(0.10f, 0.10f, 0.11f);
+            gloveMat.color = new Color(0.12f, 0.12f, 0.13f);
+
+            // Armor plate material: Bronze/Gold vambrace (#C59B58)
+            Material armorMat = new Material(litShader);
+            armorMat.color = new Color(0.75f, 0.58f, 0.32f);
 
             // 1. Right Forearm entering from bottom-right screen edge
             GameObject rForearm = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             rForearm.name = "Right_Forearm";
             rForearm.transform.parent = _handsRigRoot;
-            rForearm.transform.localPosition = new Vector3(0.08f, -0.13f, -0.12f);
-            rForearm.transform.localEulerAngles = new Vector3(40f, -18f, 12f);
+            rForearm.transform.localPosition = new Vector3(0.08f, -0.16f, -0.14f);
+            rForearm.transform.localEulerAngles = new Vector3(42f, -16f, 10f);
             rForearm.transform.localScale = new Vector3(0.085f, 0.24f, 0.085f);
             rForearm.GetComponent<Renderer>().sharedMaterial = sleeveMat;
             Collider rCol = rForearm.GetComponent<Collider>();
             if (rCol != null) { if (Application.isPlaying) Destroy(rCol); else DestroyImmediate(rCol); }
+
+            // Right Vambrace (Bronze Armor Plate on top of forearm)
+            GameObject rPlate = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            rPlate.name = "Right_Vambrace";
+            rPlate.transform.parent = rForearm.transform;
+            rPlate.transform.localPosition = new Vector3(0f, 0.1f, 0.45f);
+            rPlate.transform.localEulerAngles = Vector3.zero;
+            rPlate.transform.localScale = new Vector3(0.85f, 0.5f, 0.25f);
+            rPlate.GetComponent<Renderer>().sharedMaterial = armorMat;
+            Collider rpCol = rPlate.GetComponent<Collider>();
+            if (rpCol != null) { if (Application.isPlaying) Destroy(rpCol); else DestroyImmediate(rpCol); }
 
             // 2. Right Glove gripping pistol handle
             GameObject rHand = GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -164,7 +179,7 @@ namespace VStrike.Weapons
             rHand.transform.parent = _handsRigRoot;
             rHand.transform.localPosition = new Vector3(0.02f, -0.05f, -0.07f);
             rHand.transform.localEulerAngles = new Vector3(20f, -5f, 0f);
-            rHand.transform.localScale = new Vector3(0.06f, 0.08f, 0.065f);
+            rHand.transform.localScale = new Vector3(0.055f, 0.075f, 0.06f);
             rHand.GetComponent<Renderer>().sharedMaterial = gloveMat;
             Collider rhCol = rHand.GetComponent<Collider>();
             if (rhCol != null) { if (Application.isPlaying) Destroy(rhCol); else DestroyImmediate(rhCol); }
@@ -173,8 +188,8 @@ namespace VStrike.Weapons
             GameObject lForearm = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             lForearm.name = "Left_Forearm";
             lForearm.transform.parent = _handsRigRoot;
-            lForearm.transform.localPosition = new Vector3(-0.02f, -0.14f, -0.10f);
-            lForearm.transform.localEulerAngles = new Vector3(36f, 14f, -10f);
+            lForearm.transform.localPosition = new Vector3(-0.02f, -0.18f, -0.12f);
+            lForearm.transform.localEulerAngles = new Vector3(38f, 12f, -10f);
             lForearm.transform.localScale = new Vector3(0.08f, 0.22f, 0.08f);
             lForearm.GetComponent<Renderer>().sharedMaterial = sleeveMat;
             Collider lCol = lForearm.GetComponent<Collider>();
@@ -186,10 +201,22 @@ namespace VStrike.Weapons
             lHand.transform.parent = _handsRigRoot;
             lHand.transform.localPosition = new Vector3(-0.015f, -0.065f, -0.075f);
             lHand.transform.localEulerAngles = new Vector3(15f, 15f, 0f);
-            lHand.transform.localScale = new Vector3(0.055f, 0.075f, 0.06f);
+            lHand.transform.localScale = new Vector3(0.05f, 0.07f, 0.055f);
             lHand.GetComponent<Renderer>().sharedMaterial = gloveMat;
             Collider lhCol = lHand.GetComponent<Collider>();
             if (lhCol != null) { if (Application.isPlaying) Destroy(lhCol); else DestroyImmediate(lhCol); }
+
+            SetLayerRecursively(handsRoot, gameObject.layer);
+        }
+
+        private static void SetLayerRecursively(GameObject obj, int layer)
+        {
+            if (obj == null) return;
+            obj.layer = layer;
+            foreach (Transform child in obj.transform)
+            {
+                SetLayerRecursively(child.gameObject, layer);
+            }
         }
 
         private void OnEnable()
@@ -395,6 +422,8 @@ namespace VStrike.Weapons
                     }
                 }
             }
+
+            SetLayerRecursively(instance, gameObject.layer);
 
             PlayEquipAnimation();
             return instance;

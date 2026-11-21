@@ -36,15 +36,15 @@ namespace VStrike.Tests.EditMode
         public void Viewmodel_DefaultStarterTransform_MatchesValorantReferenceSpecification()
         {
             // Calibrated raised viewmodel for tactical FPS
-            // localPosition: (0.18, -0.10, 0.45)
-            // localEulerAngles: (-2.5, -6.0, 0.0)
-            Assert.AreEqual(0.18f, _viewmodel.DefaultLocalPosition.x, 0.001f);
-            Assert.AreEqual(-0.10f, _viewmodel.DefaultLocalPosition.y, 0.001f);
-            Assert.AreEqual(0.45f, _viewmodel.DefaultLocalPosition.z, 0.001f);
+            // localPosition: (0.245, -0.145, 0.55)
+            // localEulerAngles: (-3.5, -6.5, 1.0)
+            Assert.AreEqual(0.245f, _viewmodel.DefaultLocalPosition.x, 0.001f);
+            Assert.AreEqual(-0.145f, _viewmodel.DefaultLocalPosition.y, 0.001f);
+            Assert.AreEqual(0.55f, _viewmodel.DefaultLocalPosition.z, 0.001f);
 
-            Assert.AreEqual(-2.5f, _viewmodel.DefaultLocalEuler.x, 0.001f);
-            Assert.AreEqual(-6.0f, _viewmodel.DefaultLocalEuler.y, 0.001f);
-            Assert.AreEqual(0.0f, _viewmodel.DefaultLocalEuler.z, 0.001f);
+            Assert.AreEqual(-3.5f, _viewmodel.DefaultLocalEuler.x, 0.001f);
+            Assert.AreEqual(-6.5f, _viewmodel.DefaultLocalEuler.y, 0.001f);
+            Assert.AreEqual(1.0f, _viewmodel.DefaultLocalEuler.z, 0.001f);
         }
 
         [Test]
