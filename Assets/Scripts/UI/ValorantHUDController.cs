@@ -65,6 +65,20 @@ namespace VStrike.UI
             _uiDocument = GetComponent<UIDocument>();
         }
 
+        private void Start()
+        {
+            if (_playerDamageable == null)
+            {
+                Damageable dmg = GetComponentInParent<Damageable>() ?? GetComponent<Damageable>() ?? FindFirstObjectByType<Damageable>();
+                WeaponController wep = GetComponentInChildren<WeaponController>() ?? FindFirstObjectByType<WeaponController>();
+                AbilityManager ab = GetComponentInParent<AbilityManager>() ?? GetComponent<AbilityManager>() ?? FindFirstObjectByType<AbilityManager>();
+                RoundManager rm = FindFirstObjectByType<RoundManager>();
+                SpikeController spk = FindFirstObjectByType<SpikeController>();
+
+                BindPlayer(dmg, wep, ab, rm, spk);
+            }
+        }
+
         private void OnEnable()
         {
             BindVisualElements();

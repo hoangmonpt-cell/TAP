@@ -31,6 +31,8 @@ namespace VStrike.Editor
         {
             EditorApplication.delayCall += () =>
             {
+                if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+
                 if (Object.FindFirstObjectByType<ValorantHUDController>() == null)
                 {
                     Debug.Log("<color=cyan>[V-Strike]</color> Auto-installing official 7-Zone Valorant HUD into current scene...");
@@ -42,6 +44,11 @@ namespace VStrike.Editor
         [MenuItem("V-Strike/Inject Valorant UI (Official 7-Zones) into Current Scene")]
         public static void InjectUIToCurrentScene()
         {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                Debug.LogWarning("[V-Strike] Please exit Play Mode before injecting UI.");
+                return;
+            }
             // 1. Locate player or create one
             GameObject playerGo = GameObject.Find("Player_Agent");
             if (playerGo == null) playerGo = GameObject.FindWithTag("Player");
@@ -73,7 +80,7 @@ namespace VStrike.Editor
                 uiDoc = playerGo.AddComponent<UIDocument>();
             }
 
-            // Load and assign UXML Asset
+            // Load and assign UXML Asset & PanelSettings
             VisualTreeAsset uxmlAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(UXML_PATH);
             if (uxmlAsset != null)
             {
@@ -82,6 +89,20 @@ namespace VStrike.Editor
             else
             {
                 Debug.LogError($"<color=red>[V-Strike]</color> Could not find UXML asset at {UXML_PATH}!");
+            }
+
+            PanelSettings panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>("Assets/UI Toolkit/PanelSettings.asset");
+            if (panelSettings == null)
+            {
+                string[] pGuids = AssetDatabase.FindAssets("t:PanelSettings");
+                if (pGuids.Length > 0)
+                {
+                    panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>(AssetDatabase.GUIDToAssetPath(pGuids[0]));
+                }
+            }
+            if (panelSettings != null)
+            {
+                uiDoc.panelSettings = panelSettings;
             }
 
             // 3. Setup ValorantHUDController

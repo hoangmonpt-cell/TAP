@@ -16,27 +16,18 @@ using VStrike.UI;
 
 namespace VStrike.Editor
 {
-    [InitializeOnLoad]
     public static class SceneSetupBuilder
     {
         private const string SCENE_PATH = "Assets/Scenes/MainCombatDemo.unity";
 
-        static SceneSetupBuilder()
-        {
-            // Auto run build once if scene does not exist
-            EditorApplication.delayCall += () =>
-            {
-                if (!File.Exists(SCENE_PATH))
-                {
-                    Debug.Log("<color=cyan>[V-Strike]</color> Auto-generating Main Combat Demo Scene...");
-                    BuildDemoScene();
-                }
-            };
-        }
-
         [MenuItem("V-Strike/Build Main Combat Demo Scene")]
         public static void BuildDemoScene()
         {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                Debug.LogWarning("[V-Strike] Cannot build scene during Play Mode. Exit Play Mode first.");
+                return;
+            }
             if (!AssetDatabase.IsValidFolder("Assets/Scenes"))
             {
                 AssetDatabase.CreateFolder("Assets", "Scenes");
