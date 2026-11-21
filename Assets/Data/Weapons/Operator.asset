@@ -32,3 +32,6 @@ MonoBehaviour:
   _magazineCapacity: 5
   _maxReserveAmmo: 10
   _reloadDuration: 3.7
+  _viewmodelOffset: {x: 0.03, y: -0.08, z: 0.1}
+  _viewmodelEuler: {x: 0, y: 90, z: 0}
+  _viewmodelScale: 0.85

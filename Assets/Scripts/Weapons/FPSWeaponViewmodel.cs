@@ -16,11 +16,11 @@ namespace VStrike.Weapons
     public class FPSWeaponViewmodel : MonoBehaviour
     {
         [Header("Valorant Reference Transform Starter")]
-        [Tooltip("Base local position relative to FPS Camera (starter: x=0.38, y=-0.32, z=0.65)")]
-        [SerializeField] private Vector3 _defaultLocalPosition = new Vector3(0.38f, -0.32f, 0.65f);
+        [Tooltip("Base local position relative to FPS Camera (calibrated raised view: x=0.18, y=-0.10, z=0.45)")]
+        [SerializeField] private Vector3 _defaultLocalPosition = new Vector3(0.18f, -0.10f, 0.45f);
         
-        [Tooltip("Base local euler angles (starter: x=-5.0, y=-8.0, z=2.0)")]
-        [SerializeField] private Vector3 _defaultLocalEuler = new Vector3(-5.0f, -8.0f, 2.0f);
+        [Tooltip("Base local euler angles (calibrated raised view: x=-2.5, y=-6.0, z=0.0)")]
+        [SerializeField] private Vector3 _defaultLocalEuler = new Vector3(-2.5f, -6.0f, 0.0f);
 
         [Header("Model Scale")]
         [SerializeField] private Vector3 _viewmodelScale = new Vector3(1f, 1f, 1f);
@@ -151,9 +151,9 @@ namespace VStrike.Weapons
             GameObject rForearm = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             rForearm.name = "Right_Forearm";
             rForearm.transform.parent = _handsRigRoot;
-            rForearm.transform.localPosition = new Vector3(0.06f, -0.19f, -0.16f);
-            rForearm.transform.localEulerAngles = new Vector3(38f, -12f, 8f);
-            rForearm.transform.localScale = new Vector3(0.075f, 0.18f, 0.075f);
+            rForearm.transform.localPosition = new Vector3(0.08f, -0.13f, -0.12f);
+            rForearm.transform.localEulerAngles = new Vector3(40f, -18f, 12f);
+            rForearm.transform.localScale = new Vector3(0.085f, 0.24f, 0.085f);
             rForearm.GetComponent<Renderer>().sharedMaterial = sleeveMat;
             Collider rCol = rForearm.GetComponent<Collider>();
             if (rCol != null) { if (Application.isPlaying) Destroy(rCol); else DestroyImmediate(rCol); }
@@ -162,9 +162,9 @@ namespace VStrike.Weapons
             GameObject rHand = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             rHand.name = "Right_Glove";
             rHand.transform.parent = _handsRigRoot;
-            rHand.transform.localPosition = new Vector3(0.015f, -0.06f, -0.09f);
+            rHand.transform.localPosition = new Vector3(0.02f, -0.05f, -0.07f);
             rHand.transform.localEulerAngles = new Vector3(20f, -5f, 0f);
-            rHand.transform.localScale = new Vector3(0.045f, 0.07f, 0.05f);
+            rHand.transform.localScale = new Vector3(0.06f, 0.08f, 0.065f);
             rHand.GetComponent<Renderer>().sharedMaterial = gloveMat;
             Collider rhCol = rHand.GetComponent<Collider>();
             if (rhCol != null) { if (Application.isPlaying) Destroy(rhCol); else DestroyImmediate(rhCol); }
@@ -173,9 +173,9 @@ namespace VStrike.Weapons
             GameObject lForearm = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             lForearm.name = "Left_Forearm";
             lForearm.transform.parent = _handsRigRoot;
-            lForearm.transform.localPosition = new Vector3(0.00f, -0.20f, -0.15f);
-            lForearm.transform.localEulerAngles = new Vector3(35f, 8f, -6f);
-            lForearm.transform.localScale = new Vector3(0.07f, 0.17f, 0.07f);
+            lForearm.transform.localPosition = new Vector3(-0.02f, -0.14f, -0.10f);
+            lForearm.transform.localEulerAngles = new Vector3(36f, 14f, -10f);
+            lForearm.transform.localScale = new Vector3(0.08f, 0.22f, 0.08f);
             lForearm.GetComponent<Renderer>().sharedMaterial = sleeveMat;
             Collider lCol = lForearm.GetComponent<Collider>();
             if (lCol != null) { if (Application.isPlaying) Destroy(lCol); else DestroyImmediate(lCol); }
@@ -184,9 +184,9 @@ namespace VStrike.Weapons
             GameObject lHand = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             lHand.name = "Left_Glove";
             lHand.transform.parent = _handsRigRoot;
-            lHand.transform.localPosition = new Vector3(-0.012f, -0.07f, -0.09f);
+            lHand.transform.localPosition = new Vector3(-0.015f, -0.065f, -0.075f);
             lHand.transform.localEulerAngles = new Vector3(15f, 15f, 0f);
-            lHand.transform.localScale = new Vector3(0.045f, 0.065f, 0.05f);
+            lHand.transform.localScale = new Vector3(0.055f, 0.075f, 0.06f);
             lHand.GetComponent<Renderer>().sharedMaterial = gloveMat;
             Collider lhCol = lHand.GetComponent<Collider>();
             if (lhCol != null) { if (Application.isPlaying) Destroy(lhCol); else DestroyImmediate(lhCol); }
@@ -338,9 +338,19 @@ namespace VStrike.Weapons
         /// </summary>
         public GameObject AttachWeaponModel(GameObject weaponPrefab, Vector3 offset = default, Vector3 euler = default, float scale = 1.0f)
         {
-            if (_weaponHolder == null) _weaponHolder = transform;
+            if (_weaponHolder == null || _weaponHolder == transform)
+            {
+                Transform socket = transform.Find("Weapon_Socket");
+                if (socket == null)
+                {
+                    GameObject socketGo = new GameObject("Weapon_Socket");
+                    socketGo.transform.SetParent(transform, false);
+                    socket = socketGo.transform;
+                }
+                _weaponHolder = socket;
+            }
 
-            // Clear previous model children inside weapon holder
+            // Clear previous model children inside dedicated weapon holder only (never touches hands rig)
             for (int i = _weaponHolder.childCount - 1; i >= 0; i--)
             {
                 GameObject child = _weaponHolder.GetChild(i).gameObject;

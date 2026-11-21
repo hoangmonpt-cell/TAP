@@ -1,6 +1,10 @@
-/* ════════ VALORANT TACTICAL BUY MENU STYLESHEET ════════ */
+/* ════════════════════════════════════════════════════════════════
+   VALORANT TACTICAL ARSENAL BUY MENU STYLESHEET
+   Deep navy background (#0B1117), crisp Valorant typography,
+   high-contrast category grids, glowing selection borders
+   ════════════════════════════════════════════════════════════════ */
 
-.buy-menu-backdrop {
+#buy-menu-root, .buy-menu-backdrop {
     position: absolute;
     left: 0;
     top: 0;
@@ -8,10 +12,10 @@
     bottom: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(15, 25, 35, 0.94);
+    background-color: rgba(11, 17, 23, 0.97);
     display: flex;
     flex-direction: column;
-    padding: 18px 24px;
+    padding: 16px 28px;
     font-size: 13px;
     color: #ECE8E1;
 }
@@ -33,16 +37,17 @@
     -unity-font-style: bold;
 }
 
-/* ── Top Header ── */
+/* ════════ TOP HEADER BAR ════════ */
 .header-container {
     width: 100%;
-    height: 52px;
+    height: 56px;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
     border-bottom-width: 1px;
-    border-bottom-color: rgba(255, 255, 255, 0.15);
+    border-bottom-color: rgba(255, 255, 255, 0.12);
     padding-bottom: 8px;
+    margin-bottom: 10px;
 }
 
 .header-left, .header-right {
@@ -57,7 +62,7 @@
 }
 
 .header-score {
-    font-size: 24px;
+    font-size: 26px;
     -unity-font-style: bold;
     margin-left: 12px;
     margin-right: 12px;
@@ -65,10 +70,11 @@
 
 .header-center {
     align-items: center;
+    justify-content: center;
 }
 
 .header-timer-text {
-    font-size: 26px;
+    font-size: 28px;
     -unity-font-style: bold;
     color: #FFFFFF;
 }
@@ -76,12 +82,13 @@
 .header-subtitle-text {
     font-size: 11px;
     letter-spacing: 3px;
-    color: rgba(236, 232, 225, 0.6);
+    color: #65D9BD;
+    -unity-font-style: bold;
 }
 
 .header-close-btn {
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
     background-color: rgba(255, 70, 85, 0.2);
     border-width: 1px;
     border-color: #FF4655;
@@ -90,7 +97,9 @@
     -unity-font-style: bold;
     border-radius: 4px;
     cursor: link;
-    margin-left: 18px;
+    margin-left: 20px;
+    align-items: center;
+    justify-content: center;
 }
 
 .header-close-btn:hover {
@@ -98,39 +107,25 @@
     color: #FFFFFF;
 }
 
-/* ── Main Layout ── */
+/* ════════ MAIN CONTENT THREE-COLUMN LAYOUT ════════ */
 .content-row {
     flex-direction: row;
     width: 100%;
     flex-grow: 1;
-    margin-top: 14px;
 }
 
+/* ── LEFT PANEL (20%): ECONOMY & TEAM ── */
 .panel-left {
-    width: 22%;
-    padding-right: 14px;
+    width: 20%;
+    padding-right: 16px;
     border-right-width: 1px;
     border-right-color: rgba(255, 255, 255, 0.08);
 }
 
-.panel-center {
-    width: 54%;
-    padding-left: 16px;
-    padding-right: 16px;
-}
-
-.panel-right {
-    width: 24%;
-    padding-left: 14px;
-    border-left-width: 1px;
-    border-left-color: rgba(255, 255, 255, 0.08);
-}
-
-/* ── Left Sidebar (User & Team Economy) ── */
 .user-eco-card {
-    background-color: rgba(30, 42, 54, 0.7);
+    background-color: rgba(20, 30, 42, 0.85);
     border-width: 1px;
-    border-color: rgba(101, 217, 189, 0.4);
+    border-color: rgba(101, 217, 189, 0.5);
     border-radius: 4px;
     padding: 12px;
     flex-direction: row;
@@ -145,33 +140,39 @@
     background-color: #65D9BD;
     border-width: 2px;
     border-color: #FFFFFF;
-    margin-right: 10px;
+    margin-right: 12px;
+}
+
+.user-eco-details {
+    flex-direction: column;
 }
 
 .user-name-title {
     font-size: 12px;
-    letter-spacing: 1px;
+    letter-spacing: 1.5px;
     color: rgba(236, 232, 225, 0.8);
+    -unity-font-style: bold;
 }
 
 .user-credits-val {
-    font-size: 22px;
+    font-size: 26px;
     -unity-font-style: bold;
-    color: #65D9BD;
+    color: #F8D348;
 }
 
 .user-min-next-lbl {
     font-size: 10px;
-    color: rgba(236, 232, 225, 0.5);
+    color: #65D9BD;
     letter-spacing: 1px;
+    -unity-font-style: bold;
 }
 
 .section-title-label {
-    font-size: 12px;
+    font-size: 11px;
     -unity-font-style: bold;
     letter-spacing: 2px;
     color: rgba(236, 232, 225, 0.6);
-    margin-bottom: 6px;
+    margin-bottom: 8px;
 }
 
 .margin-top-10 {
@@ -183,7 +184,7 @@
 }
 
 .teammate-card {
-    background-color: rgba(24, 34, 44, 0.5);
+    background-color: rgba(20, 30, 42, 0.6);
     border-width: 1px;
     border-color: rgba(255, 255, 255, 0.08);
     border-radius: 3px;
@@ -197,27 +198,35 @@
 .tm-name {
     font-size: 11px;
     width: 32%;
+    -unity-font-style: bold;
 }
 
 .tm-credits {
     font-size: 11px;
-    color: #65D9BD;
+    color: #F8D348;
     width: 25%;
 }
 
 .tm-gun {
     font-size: 10px;
-    -unity-font-style: bold;
-    color: rgba(236, 232, 225, 0.7);
+    color: rgba(236, 232, 225, 0.8);
     width: 25%;
 }
 
 .tm-armor {
     font-size: 9px;
-    color: #F8D348;
+    color: #65D9BD;
+    -unity-font-style: bold;
 }
 
-/* ── Center Catalog Columns ── */
+/* ── CENTER PANEL (56%): CATALOG GRIDS ── */
+.panel-center {
+    width: 56%;
+    padding-left: 18px;
+    padding-right: 18px;
+    flex-direction: column;
+}
+
 .catalog-columns-container {
     flex-direction: row;
     justify-content: space-between;
@@ -225,29 +234,30 @@
 }
 
 .category-col {
-    width: 18.5%;
+    width: 19%;
     flex-direction: column;
 }
 
 .category-header {
     font-size: 11px;
     -unity-font-style: bold;
-    letter-spacing: 1.5px;
-    color: rgba(236, 232, 225, 0.5);
-    margin-bottom: 8px;
-    border-bottom-width: 1px;
-    border-bottom-color: rgba(255, 255, 255, 0.1);
+    letter-spacing: 2px;
+    color: #8F98A0;
+    margin-bottom: 10px;
+    border-bottom-width: 2px;
+    border-bottom-color: rgba(255, 255, 255, 0.15);
     padding-bottom: 4px;
+    text-align: center;
 }
 
 .weapon-card {
-    height: 72px;
-    background-color: rgba(24, 34, 44, 0.7);
+    height: 76px;
+    background-color: rgba(20, 30, 42, 0.8);
     border-width: 1px;
     border-color: rgba(255, 255, 255, 0.12);
     border-radius: 4px;
-    margin-bottom: 8px;
-    padding: 8px;
+    margin-bottom: 10px;
+    padding: 8px 10px;
     flex-direction: column;
     justify-content: space-between;
     align-items: flex-start;
@@ -262,15 +272,22 @@
 }
 
 .weapon-card-featured {
-    border-color: rgba(101, 217, 189, 0.5);
+    border-color: rgba(248, 211, 72, 0.4);
 }
 
 .weapon-card-sniper {
-    border-color: rgba(248, 211, 72, 0.5);
+    border-color: rgba(255, 70, 85, 0.4);
+}
+
+.weapon-card-selected {
+    background-color: rgba(248, 211, 72, 0.2);
+    border-color: #F8D348;
+    border-width: 2px;
 }
 
 .card-wep-name {
-    font-size: 12px;
+    font-size: 14px;
+    -unity-font-style: bold;
     letter-spacing: 1px;
     color: #FFFFFF;
 }
@@ -278,75 +295,98 @@
 .card-wep-cost {
     font-size: 13px;
     -unity-font-style: bold;
-    color: rgba(236, 232, 225, 0.9);
-}
-
-.card-status-badge {
-    font-size: 9px;
-    color: rgba(236, 232, 225, 0.6);
-    letter-spacing: 1px;
-}
-
-.badge-owned {
     color: #65D9BD;
-    -unity-font-style: bold;
 }
 
 .card-sub-tag {
     font-size: 9px;
-    color: rgba(236, 232, 225, 0.5);
+    letter-spacing: 1px;
+    color: rgba(236, 232, 225, 0.6);
 }
 
-/* ── Abilities Buy Bar ── */
+.card-status-badge {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    font-size: 9px;
+    -unity-font-style: bold;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #ECE8E1;
+    padding: 2px 6px;
+    border-radius: 2px;
+}
+
+.badge-owned {
+    background-color: rgba(101, 217, 189, 0.25);
+    color: #65D9BD;
+    border-width: 1px;
+    border-color: #65D9BD;
+}
+
+/* ── Abilities Purchase Row ── */
 .abilities-buy-row {
     flex-direction: row;
     justify-content: space-between;
-    height: 58px;
+    height: 60px;
+    margin-top: 6px;
 }
 
 .ability-buy-card {
-    width: 31.5%;
-    background-color: rgba(24, 34, 44, 0.7);
+    width: 32%;
+    height: 100%;
+    background-color: rgba(20, 30, 42, 0.7);
     border-width: 1px;
-    border-color: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.1);
     border-radius: 4px;
-    padding: 8px 12px;
-    flex-direction: row;
+    padding: 6px 10px;
+    flex-direction: column;
     justify-content: space-between;
-    align-items: center;
     cursor: link;
 }
 
 .ability-buy-card:hover {
-    background-color: rgba(101, 217, 189, 0.15);
     border-color: #65D9BD;
+    background-color: rgba(101, 217, 189, 0.12);
 }
 
 .ability-title {
     font-size: 11px;
     -unity-font-style: bold;
+    letter-spacing: 1px;
+    color: #FFFFFF;
 }
 
 .ability-cost {
-    font-size: 12px;
+    font-size: 11px;
+    color: #F8D348;
 }
 
 .ability-charges {
-    font-size: 10px;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: rgba(236, 232, 225, 0.7);
 }
 
-/* ── Right Column (Weapon Inspector) ── */
+/* ── RIGHT PANEL (24%): WEAPON INSPECTOR ── */
+.panel-right {
+    width: 24%;
+    padding-left: 16px;
+    border-left-width: 1px;
+    border-left-color: rgba(255, 255, 255, 0.08);
+    flex-direction: column;
+}
+
 .preview-header-box {
-    background-color: rgba(24, 34, 44, 0.5);
+    background-color: rgba(20, 30, 42, 0.75);
     border-width: 1px;
-    border-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.1);
     border-radius: 4px;
     padding: 12px;
     margin-bottom: 12px;
 }
 
 .inspect-title {
-    font-size: 20px;
+    font-size: 24px;
     -unity-font-style: bold;
     letter-spacing: 2px;
     color: #FFFFFF;
@@ -354,28 +394,29 @@
 
 .inspect-subtitle {
     font-size: 10px;
-    color: rgba(236, 232, 225, 0.6);
-    letter-spacing: 1px;
+    letter-spacing: 2px;
+    color: #65D9BD;
+    -unity-font-style: bold;
     margin-top: 2px;
 }
 
 .specs-data-card, .damage-matrix-card {
-    background-color: rgba(24, 34, 44, 0.4);
+    background-color: rgba(20, 30, 42, 0.6);
     border-width: 1px;
     border-color: rgba(255, 255, 255, 0.08);
     border-radius: 4px;
     padding: 10px 12px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
 }
 
 .specs-section-header {
     font-size: 10px;
     -unity-font-style: bold;
-    letter-spacing: 1.5px;
-    color: rgba(236, 232, 225, 0.5);
+    letter-spacing: 2px;
+    color: #8F98A0;
     margin-bottom: 8px;
     border-bottom-width: 1px;
-    border-bottom-color: rgba(255, 255, 255, 0.06);
+    border-bottom-color: rgba(255, 255, 255, 0.08);
     padding-bottom: 4px;
 }
 
@@ -392,31 +433,31 @@
 
 .spec-val {
     font-size: 11px;
-    -unity-font-style: bold;
     color: #FFFFFF;
+    -unity-font-style: bold;
 }
 
 .btn-buy-action {
-    height: 44px;
+    height: 52px;
     background-color: #65D9BD;
-    border-width: 0;
     border-radius: 4px;
-    color: #0F1923;
-    font-size: 13px;
+    border-width: 0;
+    color: #0B1117;
+    font-size: 15px;
     -unity-font-style: bold;
-    letter-spacing: 1.5px;
-    margin-top: auto;
+    letter-spacing: 2px;
+    align-items: center;
+    justify-content: center;
     cursor: link;
+    margin-top: 12px;
     transition-property: background-color;
     transition-duration: 0.12s;
 }
 
 .btn-buy-action:hover {
-    background-color: #8CF0D7;
+    background-color: #7EF8DC;
 }
 
-.btn-buy-action:disabled {
-    background-color: rgba(101, 217, 189, 0.2);
-    color: rgba(236, 232, 225, 0.4);
-    cursor: initial;
+.btn-buy-action:active {
+    background-color: #52B59D;
 }

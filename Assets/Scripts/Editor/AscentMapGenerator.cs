@@ -368,13 +368,14 @@ namespace VStrike.Editor
             camGo.transform.localPosition = new Vector3(0f, 1.6f, 0f);
             Camera cam = camGo.AddComponent<Camera>();
             cam.fieldOfView = 80f;
+            cam.nearClipPlane = 0.02f; // Low near-clip ensures viewmodel weapon & hands are never sliced
             camGo.AddComponent<AudioListener>();
             FPSCamera fpsCam = camGo.AddComponent<FPSCamera>();
 
             GameObject weaponGo = new GameObject("FPS_Weapon_Viewmodel");
             weaponGo.transform.parent = camGo.transform;
-            weaponGo.transform.localPosition = new Vector3(0.31f, -0.16f, 0.53f);
-            weaponGo.transform.localEulerAngles = new Vector3(-2.0f, -5.0f, 0f);
+            weaponGo.transform.localPosition = new Vector3(0.18f, -0.10f, 0.45f);
+            weaponGo.transform.localEulerAngles = new Vector3(-2.5f, -6.0f, 0f);
             WeaponController weapon = weaponGo.AddComponent<WeaponController>();
             FPSWeaponViewmodel viewmodel = weaponGo.AddComponent<FPSWeaponViewmodel>();
 
@@ -455,7 +456,7 @@ namespace VStrike.Editor
             buyMenuDoc.sortingOrder = 100;
 
             BuyMenuController buyMenu = buyMenuGo.AddComponent<BuyMenuController>();
-            buyMenu.BindPlayer(economy, weapon, damageable, input, roundManager);
+            buyMenu.BindPlayer(economy, weapon, damageable, input, roundManager, vHud);
 
             return playerGo;
         }

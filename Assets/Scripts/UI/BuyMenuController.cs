@@ -32,6 +32,7 @@ namespace VStrike.UI
         [SerializeField] private Damageable _damageable;
         [SerializeField] private PlayerInputHandler _inputHandler;
         [SerializeField] private RoundManager _roundManager;
+        [SerializeField] private ValorantHUDController _tacticalHUD;
 
         private UIDocument _uiDocument;
         private VisualElement _root;
@@ -138,13 +139,15 @@ namespace VStrike.UI
             WeaponController weapon,
             Damageable damageable,
             PlayerInputHandler input,
-            RoundManager round)
+            RoundManager round,
+            ValorantHUDController hud = null)
         {
             _economyManager = economy;
             _weaponController = weapon;
             _damageable = damageable;
             _inputHandler = input;
             _roundManager = round;
+            _tacticalHUD = hud != null ? hud : _tacticalHUD;
 
             if (_economyManager != null)
             {
@@ -225,6 +228,13 @@ namespace VStrike.UI
             if (_menuBackdrop != null)
             {
                 _menuBackdrop.style.display = _isOpen ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+
+            // Hide/Show Tactical HUD to prevent double header timers and HUD clutter
+            if (_tacticalHUD == null) _tacticalHUD = FindAnyObjectByType<ValorantHUDController>();
+            if (_tacticalHUD != null)
+            {
+                _tacticalHUD.SetHUDVisible(!_isOpen);
             }
 
             // Suspend mouse look and movement input while browsing store

@@ -65,6 +65,15 @@ namespace VStrike.UI
             _uiDocument = GetComponent<UIDocument>();
         }
 
+        public void SetHUDVisible(bool visible)
+        {
+            if (_root == null && _uiDocument != null) _root = _uiDocument.rootVisualElement;
+            if (_root != null)
+            {
+                _root.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+        }
+
         private void Start()
         {
             if (_playerDamageable == null)

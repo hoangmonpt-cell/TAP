@@ -54,28 +54,28 @@ namespace VStrike.Editor
                 fireRate: 0.075f, headDmg: 78f, bodyDmg: 26f, legDmg: 22f,
                 magCap: 30, maxReserve: 90, reloadDuration: 2.25f,
                 isAuto: true, isSilenced: true, prefab: mp5Prefab,
-                offset: new Vector3(0.04f, -0.04f, 0.12f), euler: new Vector3(0f, 90f, 0f), scale: 1.0f);
+                offset: new Vector3(0.04f, -0.04f, 0.10f), euler: new Vector3(0f, -90f, 0f), scale: 1.0f);
 
             // 5. Vandal (High-powered Rifle)
             CreateOrUpdateWeapon("Vandal", WeaponCategory.Rifle, cost: 2900,
                 fireRate: 0.105f, headDmg: 160f, bodyDmg: 40f, legDmg: 34f,
                 magCap: 25, maxReserve: 75, reloadDuration: 2.5f,
                 isAuto: true, isSilenced: false, prefab: ak47Prefab,
-                offset: new Vector3(0.04f, -0.06f, 0.14f), euler: new Vector3(0f, 90f, 0f), scale: 1.0f);
+                offset: new Vector3(0.04f, -0.06f, 0.12f), euler: new Vector3(0f, -90f, 0f), scale: 1.0f);
 
             // 6. Phantom (Silenced Rifle)
             CreateOrUpdateWeapon("Phantom", WeaponCategory.Rifle, cost: 2900,
                 fireRate: 0.091f, headDmg: 156f, bodyDmg: 39f, legDmg: 33f,
                 magCap: 30, maxReserve: 90, reloadDuration: 2.5f,
                 isAuto: true, isSilenced: true, prefab: m16Prefab,
-                offset: new Vector3(0.04f, -0.06f, 0.14f), euler: new Vector3(0f, 90f, 0f), scale: 1.0f);
+                offset: new Vector3(0.04f, -0.06f, 0.12f), euler: new Vector3(0f, -90f, 0f), scale: 1.0f);
 
             // 7. Operator (High-damage Sniper Rifle)
             CreateOrUpdateWeapon("Operator", WeaponCategory.Sniper, cost: 4700,
                 fireRate: 1.333f, headDmg: 255f, bodyDmg: 150f, legDmg: 120f,
                 magCap: 5, maxReserve: 10, reloadDuration: 3.7f,
                 isAuto: false, isSilenced: false, prefab: barrettPrefab,
-                offset: new Vector3(0.03f, -0.08f, 0.10f), euler: new Vector3(0f, 90f, 0f), scale: 0.85f);
+                offset: new Vector3(0.03f, -0.08f, 0.08f), euler: new Vector3(0f, -90f, 0f), scale: 0.85f);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
