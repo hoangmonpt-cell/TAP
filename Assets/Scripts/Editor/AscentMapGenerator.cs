@@ -42,15 +42,16 @@ namespace VStrike.Editor
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
 
-            // If the active scene has no map or round manager, auto-build everything in 1 go!
-            if (Object.FindAnyObjectByType<RoundManager>() == null)
+            // If the active scene has no map or is missing the BuyMenuController, build everything in 1 go!
+            if (Object.FindAnyObjectByType<RoundManager>() == null || Object.FindAnyObjectByType<BuyMenuController>() == null)
             {
-                Debug.Log("<color=cyan>[V-Strike]</color> Setting up full game environment into main.unity...");
+                Debug.Log("<color=cyan>[V-Strike]</color> Setting up full game environment & Buy Menu into main.unity...");
                 GenerateAscentMap();
             }
         }
 
         [MenuItem("V-Strike/Generate Ascent Tactical Map (Full Setup)")]
+        [MenuItem("V-Strike/Re-generate Full Map & Buy Menu Now")]
         public static void GenerateAscentMap()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;

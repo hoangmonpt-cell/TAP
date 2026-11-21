@@ -77,20 +77,18 @@ namespace VStrike.UI
 
         private void Awake()
         {
-            _uiDocument = GetComponent<UIDocument>();
+            if (_uiDocument == null) _uiDocument = GetComponent<UIDocument>();
             ResolveDependencies();
         }
 
         private void OnEnable()
         {
-            if (_uiDocument != null)
-            {
-                InitializeUI();
-            }
+            EnsureUIInitialized();
         }
 
         private void Start()
         {
+            EnsureUIInitialized();
             SetMenuOpen(false);
         }
 
@@ -98,7 +96,9 @@ namespace VStrike.UI
         {
             if (Input.GetKeyDown(_toggleKey))
             {
+                EnsureUIInitialized();
                 SetMenuOpen(!_isOpen);
+                Debug.Log($"<color=cyan>[V-Strike Store]</color> KeyCode.B pressed. Buy Menu IsOpen = {_isOpen}");
             }
             else if (_isOpen && Input.GetKeyDown(_closeKey))
             {
@@ -109,6 +109,19 @@ namespace VStrike.UI
             {
                 UpdateTimerDisplay();
             }
+        }
+
+        private void EnsureUIInitialized()
+        {
+            if (_menuBackdrop != null) return;
+
+            if (_uiDocument == null) _uiDocument = GetComponent<UIDocument>();
+            if (_uiDocument == null) return;
+
+            _root = _uiDocument.rootVisualElement;
+            if (_root == null) return;
+
+            InitializeUI();
         }
 
         private void ResolveDependencies()
@@ -207,6 +220,7 @@ namespace VStrike.UI
         public void SetMenuOpen(bool open)
         {
             _isOpen = open;
+            EnsureUIInitialized();
 
             if (_menuBackdrop != null)
             {
