@@ -25,6 +25,7 @@ namespace VStrike.Player
 
         public VelocityState CurrentVelocityState => _currentVelocityState;
         public float CurrentHorizontalSpeed => _currentHorizontalSpeed;
+        public Vector3 Velocity => _velocity;
         public bool IsGrounded => _isGrounded;
         public float RunSpeed => _runSpeed;
         public float WalkSpeed => _walkSpeed;

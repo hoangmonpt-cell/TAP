@@ -150,6 +150,10 @@ namespace VStrike.Weapons
             {
                 mouseDelta = _inputHandler.LookInput;
             }
+            else
+            {
+                mouseDelta = new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y"));
+            }
 
             float moveX = Mathf.Clamp(-mouseDelta.x * _swayAmount, -_maxSwayDistance, _maxSwayDistance);
             float moveY = Mathf.Clamp(-mouseDelta.y * _swayAmount, -_maxSwayDistance, _maxSwayDistance);

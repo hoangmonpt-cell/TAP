@@ -12,6 +12,8 @@ namespace VStrike.Player
         [SerializeField] private FPSCamera _fpsCamera;
 
         public bool InputEnabled { get; set; } = true;
+        public Vector2 LookInput { get; private set; }
+        public Vector2 MoveInput { get; private set; }
 
         private void Awake()
         {
@@ -21,11 +23,18 @@ namespace VStrike.Player
 
         private void Update()
         {
-            if (!InputEnabled) return;
+            if (!InputEnabled)
+            {
+                LookInput = Vector2.zero;
+                MoveInput = Vector2.zero;
+                return;
+            }
 
             // Mouse Look
             float mouseX = Input.GetAxisRaw("Mouse X");
             float mouseY = Input.GetAxisRaw("Mouse Y");
+            LookInput = new Vector2(mouseX, mouseY);
+
             if (_fpsCamera != null && (Mathf.Abs(mouseX) > 0.0001f || Mathf.Abs(mouseY) > 0.0001f))
             {
                 _fpsCamera.ProcessLookInput(mouseX, mouseY);
@@ -36,10 +45,10 @@ namespace VStrike.Player
             float vertical = Input.GetAxisRaw("Vertical");
             bool isWalking = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
 
-            Vector2 moveInput = new Vector2(horizontal, vertical);
+            MoveInput = new Vector2(horizontal, vertical);
             if (_movement != null)
             {
-                _movement.Move(moveInput, isWalking);
+                _movement.Move(MoveInput, isWalking);
 
                 if (Input.GetKeyDown(KeyCode.Space))
                 {
