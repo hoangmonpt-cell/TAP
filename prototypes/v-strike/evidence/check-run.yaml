@@ -1,0 +1,119 @@
+# The one-shot's small check (check-run/1).
+# Written by one-shot-check.sh --record: the results are /prototype's reading of
+# evidence/self-check.tsv; never edited by hand.
+kind: check-run/1
+engine: web
+browser: "HeadlessChrome/157.0.0.0"
+time: "2026-11-21 12:46:19"
+checks:
+  - id: boots
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: shot
+    result: pass
+    evidence:
+      - "evidence/play.png"
+  - id: outlines
+    result: pass
+    evidence:
+      - "evidence/figures.png"
+  - id: brief-words
+    result: pass
+    evidence:
+      - "evidence/brief-words.tsv"
+  - id: emoji
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: nearest-game
+    result: pass
+    evidence:
+      - "evidence/nearest-game.txt"
+brief_checklist:
+  - id: L1
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Look: 3D Low-poly phong cách Valorant; tông màu tươi sáng, tương phản rõ rệt; sàn đấu góc cạnh sạch sẽ với 2 khu vực đặt bom Site A (xanh ngọc) và Site B (cam vàng); vũ khí hiển thị góc nhìn thứ nhất góc dưới màn hình; crosshair sắc nét có hit-marker khi bắn trúng; kẻ địch hiển thị viền đỏ nổi bật; every figure drawn, no emoji, no plain circles."
+  - id: L2
+    result: pass
+    evidence: "evidence/play.png"
+    item: "References: Valorant (tactical shooting, spike defusal, smoke/dash agent abilities), Counter-Strike (round-based bomb defusal, recoil mechanic)."
+  - id: L3
+    result: pass
+    evidence: "evidence/play.png"
+    item: "View: 3D · Camera: first-person (FPS), mouse-look with pointer lock."
+  - id: F1
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Điều khiển góc nhìn thứ nhất (FPS Controller) với cơ chế Pointer Lock, di chuyển WASD, nhảy, đi bộ giảm độ giật."
+  - id: F2
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Hệ thống bắn súng chiến thuật: Độ giật khi di chuyển so với đứng yên, thay đạn, hiển thị HUD máu/giáp/đạn, hit-marker âm thanh khi trúng đích và headshot."
+  - id: F3
+    result: pass
+    evidence: "evidence/play.png"
+    item: "2 kỹ năng đặc vụ: Phủ khối cầu khói (Smoke sphere che tầm nhìn) và Lướt né nhanh (Tactical Dash)."
+  - id: F4
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Đấu trường 3D Low-poly thu nhỏ gồm 2 khu vực Site A, Site B và các góc kê (angles, choke points)."
+  - id: F5
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "Hệ thống AI Bot (tuần tra, phát hiện mục tiêu theo tầm nhìn, dừng lại bắn, biết đặt hoặc gỡ bom)."
+  - id: F6
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Cơ chế hiệp đấu và Spike (Cài đặt bom, đếm ngược thời gian kích nổ, tương tác gỡ bom)."
+  - id: S1
+    result: pass
+    evidence: "evidence/play.png"
+    item: "FPS controller & Gunplay · in the slice"
+  - id: S2
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Agent Abilities (Smoke, Dash) · in the slice"
+  - id: S3
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "AI Bots (Patrol, Aim, Fire) · in the slice"
+  - id: S4
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Spike Plant & Defusal · in the slice"
+  - id: S5
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Round manager & Scoreboard · in the slice"
+  - id: S6
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Economy shop & weapon buy · thin stand-in *(guessed)*"
+  - id: M1
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Người chơi bắt đầu ở khu vực Spawn của phe Phòng thủ/Tấn công, cầm khẩu rifle và đầy đủ 2 kỹ năng."
+  - id: M2
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Đồng hồ đếm ngược chuẩn bị kết thúc, người chơi di chuyển qua hành lang dẫn tới Site A, nhấn Q để lướt nhanh qua góc nghẽn (choke point), ném khói E chắn tầm nhìn của bot địch đang kê súng."
+  - id: M3
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Một bot đối thủ lao ra, người chơi dừng bước, căn crosshair vào đầu đối thủ và nhấp bắn: âm thanh hit-confirm và âm báo headshot vang lên báo hiệu hạ gục."
+  - id: C1
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Bot phản xạ nhanh và kê góc hiểm tại các ngách vào site; nếu vừa chạy vừa bắn độ lệch tâm cực lớn khiến đạn bay trượt."
+  - id: C2
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Người chơi phải căn góc, dùng kỹ năng tạo lợi thế địa hình và gỡ bom trước khi hết giờ."
+measures:
+  - id: step-time
+    value: 3.500
+    unit: ms
+    by: browser
+    detail: "mean 0.037 ms, slowest 3.500 ms, 190 steps"

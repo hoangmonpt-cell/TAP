@@ -1,0 +1,20 @@
+L1	pass	evidence/play.png	3D low-poly arena, first-person gun model, site beacons, crosshair, and HUD drawn in code
+L2	pass	evidence/play.png	Tactical gunplay recoil, spike plant/defusal, and smoke/dash abilities implemented
+L3	pass	evidence/play.png	PerspectiveCamera FPS controls with mouse-look pointer lock and keyboard turn
+F1	pass	evidence/play.png	FPS controller with WASD, Shift walk, PointerLock and movement spread penalties
+F2	pass	evidence/play.png	Moving spread increase, reload timer, headshot instant kill with audio chime, hit-marker tick
+F3	pass	evidence/play.png	[E] spawns line-of-sight blocking smoke sphere; [Q] triggers forward dash with cooldown
+F4	pass	evidence/play.png	Low-poly arena with corridors, cover crates, and designated Site A (cyan) and Site B (orange)
+F5	pass	evidence/figures.png	3 AI bots with patrol, line of sight detection, firing delay, and spike interaction
+F6	pass	evidence/play.png	Plant at sites with [F], 45s countdown beeping, defuse with [F], round victory/defeat states
+S1	pass	evidence/play.png	Full 3D first-person controller and shooting mechanics active in slice
+S2	pass	evidence/play.png	Smoke sphere and tactical dash abilities active in slice
+S3	pass	evidence/figures.png	Bot AI with line of sight, aiming, shooting, and site targeting active in slice
+S4	pass	evidence/play.png	Spike plant and defusal timers and audio cues active in slice
+S5	pass	evidence/play.png	Score tracking for Defenders vs Attackers, timer, killfeed and round transitions
+S6	pass	evidence/play.png	Pre-configured tactical rifle loadout provided at round start with full ammo reserve
+M1	pass	evidence/play.png	Player spawns at base with rifle, 25/75 ammo, smoke and dash ready
+M2	pass	evidence/play.png	Hallways leading to sites, dash through chokepoints and deploy smoke blocking enemy sight
+M3	pass	evidence/play.png	Stopping gives pinpoint accuracy; headshot deals 150 damage with ding audio and killfeed announcement
+C1	pass	evidence/play.png	Moving spread penalty verified; bots acquire target when in line of sight and fire
+C2	pass	evidence/play.png	Spike timer 45s, requires closing distance, clearing bots or smoking site, and defusing

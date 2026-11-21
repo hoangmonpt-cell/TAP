@@ -1,0 +1,1 @@
+Nearest game: Valorant; this one differs in running directly as a lightweight browser 3D prototype with a streamlined 3v3 bot tactical round defusal mode, tactical smoke and dash abilities, and instant client-side execution.

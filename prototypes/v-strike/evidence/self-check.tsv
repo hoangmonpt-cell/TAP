@@ -1,0 +1,51 @@
+time	2026-11-21 12:46:19
+keep	lines	0	pinned	0
+briefword	3D	shown	evidence/play.png
+briefword	Low-poly	shown	evidence/play.png
+briefword	first-person	shown	evidence/play.png
+checklist	L1	unlisted	-	Look: 3D Low-poly phong cách Valorant; tông màu tươi sáng, tương phản rõ rệt; sàn đấu góc cạnh sạch sẽ với 2 khu vực đặt bom Site A (xanh ngọc) và Site B (cam vàng); vũ khí hiển thị góc nhìn thứ nhất góc dưới màn hình; crosshair sắc nét có hit-marker khi bắn trúng; kẻ địch hiển thị viền đỏ nổi bật; every figure drawn, no emoji, no plain circles.	
+checklist	L2	unlisted	-	References: Valorant (tactical shooting, spike defusal, smoke/dash agent abilities), Counter-Strike (round-based bomb defusal, recoil mechanic).	
+checklist	L3	unlisted	-	View: 3D · Camera: first-person (FPS), mouse-look with pointer lock.	
+checklist	F1	unlisted	-	Điều khiển góc nhìn thứ nhất (FPS Controller) với cơ chế Pointer Lock, di chuyển WASD, nhảy, đi bộ giảm độ giật.	
+checklist	F2	unlisted	-	Hệ thống bắn súng chiến thuật: Độ giật khi di chuyển so với đứng yên, thay đạn, hiển thị HUD máu/giáp/đạn, hit-marker âm thanh khi trúng đích và headshot.	
+checklist	F3	unlisted	-	2 kỹ năng đặc vụ: Phủ khối cầu khói (Smoke sphere che tầm nhìn) và Lướt né nhanh (Tactical Dash).	
+checklist	F4	unlisted	-	Đấu trường 3D Low-poly thu nhỏ gồm 2 khu vực Site A, Site B và các góc kê (angles, choke points).	
+checklist	F5	unlisted	-	Hệ thống AI Bot (tuần tra, phát hiện mục tiêu theo tầm nhìn, dừng lại bắn, biết đặt hoặc gỡ bom).	
+checklist	F6	unlisted	-	Cơ chế hiệp đấu và Spike (Cài đặt bom, đếm ngược thời gian kích nổ, tương tác gỡ bom).	
+checklist	S1	unlisted	-	FPS controller & Gunplay · in the slice	
+checklist	S2	unlisted	-	Agent Abilities (Smoke, Dash) · in the slice	
+checklist	S3	unlisted	-	AI Bots (Patrol, Aim, Fire) · in the slice	
+checklist	S4	unlisted	-	Spike Plant & Defusal · in the slice	
+checklist	S5	unlisted	-	Round manager & Scoreboard · in the slice	
+checklist	S6	unlisted	-	Economy shop & weapon buy · thin stand-in *(guessed)*	
+checklist	M1	unlisted	-	Người chơi bắt đầu ở khu vực Spawn của phe Phòng thủ/Tấn công, cầm khẩu rifle và đầy đủ 2 kỹ năng.	
+checklist	M2	unlisted	-	Đồng hồ đếm ngược chuẩn bị kết thúc, người chơi di chuyển qua hành lang dẫn tới Site A, nhấn Q để lướt nhanh qua góc nghẽn (choke point), ném khói E chắn tầm nhìn của bot địch đang kê súng.	
+checklist	M3	unlisted	-	Một bot đối thủ lao ra, người chơi dừng bước, căn crosshair vào đầu đối thủ và nhấp bắn: âm thanh hit-confirm và âm báo headshot vang lên báo hiệu hạ gục.	
+checklist	C1	unlisted	-	Bot phản xạ nhanh và kê góc hiểm tại các ngách vào site; nếu vừa chạy vừa bắn độ lệch tâm cực lớn khiến đạn bay trượt.	
+checklist	C2	unlisted	-	Người chơi phải căn góc, dùng kỹ năng tạo lợi thế địa hình và gỡ bom trước khi hết giờ.	
+webgl	ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+browser	HeadlessChrome/157.0.0.0
+console	play	6359	[ProtocolLaunch] handler constructed; wiring port events.
+scene	play	0	title
+scene	play	1	play
+digits	log	24px sans-serif	tabular	0
+digits	log	32px sans-serif	tabular	0
+digits	log	22px sans-serif	tabular	0
+measure	step-time	play	0.037	3.500	190
+lane	play	stop	3.2	273
+console	play	0	[.WebGL-0x5f6402696600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+console	play	0	[.WebGL-0x5f6402696600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+uncaught	play	0
+text	play	canvas	502,28,518,51	43.5	8.35	inside	0
+text	play	canvas	517,34,615,46	22.5	6.98	inside	DEFENDERS
+text	play	canvas	619,32,663,49	33.0	17.90	inside	1:36
+text	play	canvas	667,34,762,46	22.5	6.98	inside	ATTACKERS
+text	play	canvas	762,28,778,51	43.5	6.47	inside	0
+text	play	canvas	59,661,131,677	30.0	10.27	inside	HP 100
+text	play	canvas	163,661,276,677	30.0	8.35	inside	ARMOR 50
+text	play	canvas	1057,661,1193,678	33.0	18.04	inside	DAN: 24 / 75
+text	play	canvas	552,669,617,683	21.0	8.72	inside	[Q] DASH
+text	play	canvas	657,669,733,683	21.0	8.72	inside	[E] SMOKE
+screen	play	drawn
+shot	play	prototypes/v-strike/evidence/play.png
+responds	changed	4
