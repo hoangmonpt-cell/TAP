@@ -16,6 +16,7 @@ namespace VStrike.Player
         [Header("References")]
         [SerializeField] private Transform _cameraTransform;
         [SerializeField] private Transform _characterBody;
+        [SerializeField] private Transform _virtualCameraTransform;
 
         private float _currentPitch = 0f;
         private float _currentYaw = 0f;
@@ -33,29 +34,48 @@ namespace VStrike.Player
         public float CurrentYaw => _currentYaw;
         public float RecoilPitchOffset => _recoilPitchOffset;
 
-        private void Start()
+        private void Awake()
         {
-            if (_cameraTransform == null && Camera.main != null)
-            {
-                _cameraTransform = Camera.main.transform;
-            }
-
             if (_characterBody == null)
             {
-                _characterBody = transform;
+                _characterBody = transform.parent != null ? transform.parent : transform;
             }
 
+            if (_cameraTransform == null)
+            {
+                Camera cam = GetComponent<Camera>();
+                _cameraTransform = cam != null ? cam.transform : transform;
+            }
+
+            if (_virtualCameraTransform == null)
+            {
+                var vcam = GetComponentInChildren<Unity.Cinemachine.CinemachineCamera>();
+                if (vcam != null) _virtualCameraTransform = vcam.transform;
+            }
+        }
+
+        private void Start()
+        {
             if (_lockCursorOnStart)
             {
                 SetCursorLock(true);
             }
 
-            Vector3 euler = _characterBody.eulerAngles;
-            _currentYaw = euler.y;
+            if (_characterBody != null)
+            {
+                Vector3 euler = _characterBody.eulerAngles;
+                _currentYaw = euler.y;
+            }
         }
 
         private void Update()
         {
+            // Re-lock cursor on click if unlocked
+            if (Input.GetMouseButtonDown(0) && Cursor.lockState != CursorLockMode.Locked)
+            {
+                SetCursorLock(true);
+            }
+
             // Smoothly recover recoil offsets
             if (_recoilPitchOffset > 0.001f)
             {
@@ -102,6 +122,11 @@ namespace VStrike.Player
             if (_cameraTransform != null)
             {
                 _cameraTransform.localRotation = Quaternion.Euler(totalPitch, 0f, 0f);
+            }
+
+            if (_virtualCameraTransform != null)
+            {
+                _virtualCameraTransform.localRotation = Quaternion.Euler(totalPitch, 0f, 0f);
             }
 
             if (_characterBody != null)

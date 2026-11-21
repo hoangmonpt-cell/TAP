@@ -155,6 +155,16 @@ namespace VStrike.Editor
             pMovSO.FindProperty("_cameraTransform").objectReferenceValue = camGo.transform;
             pMovSO.ApplyModifiedProperties();
 
+            SerializedObject pInpSO = new SerializedObject(input);
+            pInpSO.FindProperty("_fpsCamera").objectReferenceValue = fpsCam;
+            pInpSO.FindProperty("_movement").objectReferenceValue = movement;
+            pInpSO.ApplyModifiedProperties();
+
+            SerializedObject fpsCamSO = new SerializedObject(fpsCam);
+            fpsCamSO.FindProperty("_characterBody").objectReferenceValue = playerGo.transform;
+            fpsCamSO.FindProperty("_cameraTransform").objectReferenceValue = camGo.transform;
+            fpsCamSO.ApplyModifiedProperties();
+
             GameObject canvasGo = new GameObject("Tactical_HUD_Canvas");
             canvasGo.transform.parent = playerGo.transform;
             Canvas canvas = canvasGo.AddComponent<Canvas>();

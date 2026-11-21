@@ -18,7 +18,9 @@ namespace VStrike.Player
         private void Awake()
         {
             if (_movement == null) _movement = GetComponent<PlayerMovement>();
-            if (_fpsCamera == null) _fpsCamera = GetComponent<FPSCamera>();
+            if (_fpsCamera == null) _fpsCamera = GetComponentInChildren<FPSCamera>();
+            if (_fpsCamera == null) _fpsCamera = GetComponentInParent<FPSCamera>();
+            if (_fpsCamera == null) _fpsCamera = FindAnyObjectByType<FPSCamera>();
         }
 
         private void Update()

@@ -357,6 +357,12 @@ namespace VStrike.Editor
             pMovSO.FindProperty("_cameraTransform").objectReferenceValue = camGo.transform;
             pMovSO.ApplyModifiedProperties();
 
+            // Explicitly link PlayerInputHandler to FPSCamera
+            SerializedObject pInpSO = new SerializedObject(input);
+            pInpSO.FindProperty("_fpsCamera").objectReferenceValue = fpsCam;
+            pInpSO.FindProperty("_movement").objectReferenceValue = movement;
+            pInpSO.ApplyModifiedProperties();
+
             // 1. Cinemachine Setup
             CinemachineBrain brain = camGo.AddComponent<CinemachineBrain>();
 
@@ -365,6 +371,13 @@ namespace VStrike.Editor
             vcamGo.transform.localPosition = Vector3.zero;
             CinemachineCamera cmCam = vcamGo.AddComponent<CinemachineCamera>();
             cmCam.Priority = 10;
+
+            // Explicitly link FPSCamera references
+            SerializedObject fpsCamSO = new SerializedObject(fpsCam);
+            fpsCamSO.FindProperty("_characterBody").objectReferenceValue = playerGo.transform;
+            fpsCamSO.FindProperty("_cameraTransform").objectReferenceValue = camGo.transform;
+            fpsCamSO.FindProperty("_virtualCameraTransform").objectReferenceValue = vcamGo.transform;
+            fpsCamSO.ApplyModifiedProperties();
 
             // 2. Default Capsule Visual Body for Player
             AttachCapsuleVisual(playerGo.transform, true);
