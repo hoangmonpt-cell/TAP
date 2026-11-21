@@ -24,7 +24,9 @@ namespace VStrike.Abilities
         private int _killCounter = 0;
 
         public float DashCooldown => _dashCooldown;
+        public float CooldownDuration => _dashCooldown;
         public float CooldownRemaining => Mathf.Max(0f, _cooldownTimer);
+        public bool IsOnCooldown => _cooldownTimer > 0f;
         public bool IsDashing => _activeDashTimer > 0f;
         public bool CanDash => _cooldownTimer <= 0f && _activeDashTimer <= 0f;
 
@@ -58,6 +60,14 @@ namespace VStrike.Abilities
                     OnDashEnded?.Invoke();
                 }
             }
+        }
+
+        /// <summary>
+        /// Attempts to trigger a forward dash.
+        /// </summary>
+        public bool TryDash()
+        {
+            return TryDash(Vector2.up);
         }
 
         /// <summary>

@@ -43,6 +43,18 @@ namespace VStrike.Weapons
         public int MaxReserveAmmo => _maxReserveAmmo;
         public float ReloadDuration => _reloadDuration;
 
+        public void Initialize(string weaponName, float fireRate, float headDmg, float bodyDmg, float legDmg, int magCapacity, int maxReserve, float reloadDuration = 2.2f)
+        {
+            _weaponName = weaponName;
+            _fireRate = fireRate;
+            _damageHead = headDmg;
+            _damageBody = bodyDmg;
+            _damageLegs = legDmg;
+            _magazineCapacity = magCapacity;
+            _maxReserveAmmo = maxReserve;
+            _reloadDuration = reloadDuration;
+        }
+
         /// <summary>
         /// Returns the spread cone angle in radians based on the current player velocity state.
         /// </summary>

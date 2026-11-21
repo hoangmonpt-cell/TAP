@@ -61,15 +61,7 @@ namespace VStrike.AI
 
         public bool IsObstructedByAnySmoke(Vector3 start, Vector3 end)
         {
-            SmokeSphere[] activeSmokes = Object.FindObjectsByType<SmokeSphere>(FindObjectsSortMode.None);
-            for (int i = 0; i < activeSmokes.Length; i++)
-            {
-                if (activeSmokes[i].IsLineOfSightBlocked(start, end))
-                {
-                    return true;
-                }
-            }
-            return false;
+            return SmokeSphere.IsLineOfSightBlocked(start, end);
         }
 
         private void OnDrawGizmosSelected()

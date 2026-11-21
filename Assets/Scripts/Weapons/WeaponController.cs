@@ -26,17 +26,32 @@ namespace VStrike.Weapons
         private int _currentReserveAmmo;
         private float _lastFireTime = -10f;
         private bool _isReloading = false;
+        private float _reloadProgress = 0f;
 
         public WeaponData CurrentWeaponData => _weaponData;
         public int CurrentAmmoInMag => _currentAmmoInMag;
         public int CurrentReserveAmmo => _currentReserveAmmo;
+        public int CurrentAmmo => _currentAmmoInMag;
+        public int ReserveAmmo => _currentReserveAmmo;
         public bool IsReloading => _isReloading;
+        public float ReloadProgress => _reloadProgress;
+
+        public float CurrentSpreadAngle
+        {
+            get
+            {
+                if (_weaponData == null) return 0f;
+                VelocityState state = _playerMovement != null ? _playerMovement.CurrentVelocityState : VelocityState.Idle;
+                return _weaponData.GetSpreadAngle(state);
+            }
+        }
 
         public event Action OnFired;
         public event Action OnEmptyFired;
         public event Action OnReloadStarted;
         public event Action OnReloadFinished;
         public event Action<bool, Vector3> OnHitConfirmed; // isHeadshot, hitPoint
+        public event Action<HitboxType, float> OnHitEnemy; // hitboxType, damage
 
         private void Awake()
         {
@@ -44,6 +59,12 @@ namespace VStrike.Weapons
             if (_fpsCamera == null) _fpsCamera = GetComponentInParent<FPSCamera>();
             if (_playerMovement == null) _playerMovement = GetComponentInParent<PlayerMovement>();
 
+            InitializeAmmo();
+        }
+
+        public void EquipWeaponData(WeaponData data)
+        {
+            _weaponData = data;
             InitializeAmmo();
         }
 
@@ -109,7 +130,9 @@ namespace VStrike.Weapons
                 {
                     hitbox.TakeHit(_weaponData.DamageHead, _weaponData.DamageBody, _weaponData.DamageLegs, hit.point, hit.normal);
                     bool isHeadshot = (hitbox.HitboxType == HitboxType.Head);
+                    float appliedDmg = isHeadshot ? _weaponData.DamageHead : _weaponData.DamageBody;
                     OnHitConfirmed?.Invoke(isHeadshot, hit.point);
+                    OnHitEnemy?.Invoke(hitbox.HitboxType, appliedDmg);
                 }
                 else
                 {
@@ -119,6 +142,7 @@ namespace VStrike.Weapons
                     {
                         directDamageable.ApplyDamage(_weaponData.DamageBody, false, hit.point, hit.normal);
                         OnHitConfirmed?.Invoke(false, hit.point);
+                        OnHitEnemy?.Invoke(HitboxType.Body, _weaponData.DamageBody);
                     }
                 }
             }
@@ -159,9 +183,18 @@ namespace VStrike.Weapons
         private IEnumerator ReloadCoroutine()
         {
             _isReloading = true;
+            _reloadProgress = 0f;
             OnReloadStarted?.Invoke();
 
-            yield return new WaitForSeconds(_weaponData.ReloadDuration);
+            float duration = _weaponData.ReloadDuration;
+            float elapsed = 0f;
+
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                _reloadProgress = Mathf.Clamp01(elapsed / duration);
+                yield return null;
+            }
 
             int ammoNeeded = _weaponData.MagazineCapacity - _currentAmmoInMag;
             int ammoToLoad = Mathf.Min(ammoNeeded, _currentReserveAmmo);
@@ -169,6 +202,7 @@ namespace VStrike.Weapons
             _currentAmmoInMag += ammoToLoad;
             _currentReserveAmmo -= ammoToLoad;
 
+            _reloadProgress = 1f;
             _isReloading = false;
             OnReloadFinished?.Invoke();
         }

@@ -17,7 +17,7 @@ namespace VStrike.Tests.EditMode
             Vector3 eyePos = new Vector3(0f, 0f, 0f);
             Vector3 targetPos = new Vector3(0f, 0f, 20f);
 
-            bool isBlocked = smoke.IsLineOfSightBlocked(eyePos, targetPos);
+            bool isBlocked = SmokeSphere.IsLineOfSightBlocked(eyePos, targetPos);
             Assert.IsTrue(isBlocked, "Line of sight passing straight through smoke sphere center should be blocked.");
 
             Object.DestroyImmediate(smokeGo);
@@ -34,7 +34,7 @@ namespace VStrike.Tests.EditMode
             Vector3 eyePos = new Vector3(15f, 0f, 0f);
             Vector3 targetPos = new Vector3(15f, 0f, 20f);
 
-            bool isBlocked = smoke.IsLineOfSightBlocked(eyePos, targetPos);
+            bool isBlocked = SmokeSphere.IsLineOfSightBlocked(eyePos, targetPos);
             Assert.IsFalse(isBlocked, "Line of sight passing far outside smoke radius should NOT be blocked.");
 
             Object.DestroyImmediate(smokeGo);

@@ -21,6 +21,7 @@ namespace VStrike.Combat
         public float CurrentArmor => _currentArmor;
         public float MaxArmor => _maxArmor;
         public bool IsDead => _isDead;
+        public bool IsAlive => !_isDead;
 
         public event Action<float, bool, Vector3> OnDamageTaken;
         public event Action<Vector3> OnDied;

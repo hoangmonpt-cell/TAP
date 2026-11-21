@@ -148,17 +148,7 @@ namespace VStrike.Editor
             WeaponController weapon = weaponGo.AddComponent<WeaponController>();
 
             WeaponData vandalData = ScriptableObject.CreateInstance<WeaponData>();
-            vandalData.WeaponName = "Vandal";
-            vandalData.FireRateRPM = 600f;
-            vandalData.MagazineSize = 25;
-            vandalData.ReserveAmmo = 75;
-            vandalData.BaseHeadDamage = 160f;
-            vandalData.BaseBodyDamage = 40f;
-            vandalData.BaseLegDamage = 34f;
-            vandalData.StandingBaseSpread = 0.25f;
-            vandalData.RunningBaseSpread = 4.0f;
-            vandalData.RecoilRecoverySpeed = 6.0f;
-            vandalData.MaxSpreadAngle = 3.5f;
+            vandalData.Initialize("Vandal", 0.105f, 160f, 40f, 34f, 25, 75, 2.2f);
             weapon.EquipWeaponData(vandalData);
 
             SerializedObject pMovSO = new SerializedObject(movement);
