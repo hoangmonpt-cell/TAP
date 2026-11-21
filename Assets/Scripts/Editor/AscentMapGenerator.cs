@@ -12,24 +12,17 @@ using VStrike.Abilities;
 using VStrike.Round;
 using VStrike.AI;
 using VStrike.UI;
+using VStrike.Economy;
 using Unity.AI.Navigation;
 using Unity.Cinemachine;
 
 namespace VStrike.Editor
 {
-    /// <summary>
-    /// Procedurally builds the iconic 3-lane tactical map 'Ascent' (Valorant style) entirely from C# code.
-    /// Integrates a fully styled, production-grade Tactical UI/UX HUD directly in the Scene:
-    /// - Top Bar: Round Timer, Win/Loss Phase status, Team Alive counters, Agent Banner.
-    /// - Center: Dynamic Reticle (4-bar crosshair), Hit-Marker X with Headshot Gold flash.
-    /// - Bottom Left: Health bar (100 HP), Heavy Shield bar (50 Armor), Agent Avatar chibi portrait in golden badge ring.
-    /// - Bottom Right: Weapon Icon, Ammo (25 / 75), Dynamic Reload Progress bar.
-    /// - Bottom Center: Ability cooldown boxes ([Q] Dash icon, [E] Smoke counter charges).
-    /// - Center Interaction: Hold [F] Spike Plant / Defuse circular radial progress.
-    /// </summary>
+    [InitializeOnLoad]
     public static class AscentMapGenerator
     {
-        private const string SCENE_PATH = "Assets/Scenes/AscentTacticalMap.unity";
+        private const string PRIMARY_SCENE_PATH = "Assets/Scenes/main.unity";
+        private const string ASCENT_SCENE_PATH = "Assets/Scenes/AscentTacticalMap.unity";
         private const string MAT_DIR = "Assets/Materials/Ascent";
         private const float WALL_HEIGHT = 4.5f;
         private const float WALL_THICKNESS = 1.2f;
@@ -40,9 +33,28 @@ namespace VStrike.Editor
         private static Material s_siteBMat;
         private static Material s_coverMat;
 
-        [MenuItem("V-Strike/Generate Ascent Tactical Map")]
+        static AscentMapGenerator()
+        {
+            EditorApplication.delayCall += AutoSetupDefaultScene;
+        }
+
+        private static void AutoSetupDefaultScene()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+
+            // If the active scene has no map or round manager, auto-build everything in 1 go!
+            if (Object.FindAnyObjectByType<RoundManager>() == null)
+            {
+                Debug.Log("<color=cyan>[V-Strike]</color> Setting up full game environment into main.unity...");
+                GenerateAscentMap();
+            }
+        }
+
+        [MenuItem("V-Strike/Generate Ascent Tactical Map (Full Setup)")]
         public static void GenerateAscentMap()
         {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             EnsureMaterialsExist();
@@ -103,10 +115,12 @@ namespace VStrike.Editor
             if (s_coverMat != null) spikeGo.GetComponent<Renderer>().sharedMaterial = s_coverMat;
             SpikeController spike = spikeGo.AddComponent<SpikeController>();
 
-            // 10. Round Manager
+            // 10. Round Manager & Economy
             GameObject roundMgrGo = new GameObject("RoundManager");
             roundMgrGo.transform.parent = mapRoot.transform;
             RoundManager roundManager = roundMgrGo.AddComponent<RoundManager>();
+            EconomyManager economy = roundMgrGo.AddComponent<EconomyManager>();
+            economy.Initialize(EconomyManager.STARTING_CREDITS, Team.Attackers);
 
             // 11. Player Setup & Full Tactical HUD
             GameObject player = CreatePlayerRigWithFullHUD(roundManager, spike);
@@ -123,17 +137,26 @@ namespace VStrike.Editor
             navSurface.collectObjects = CollectObjects.All;
             navSurface.BuildNavMesh();
 
-            // Save Scene
+            // Save Scene into primary main.unity and AscentTacticalMap.unity
             if (!AssetDatabase.IsValidFolder("Assets/Scenes"))
             {
                 AssetDatabase.CreateFolder("Assets", "Scenes");
             }
 
-            EditorSceneManager.SaveScene(scene, SCENE_PATH);
+            EditorSceneManager.SaveScene(scene, PRIMARY_SCENE_PATH);
+            EditorSceneManager.SaveScene(scene, ASCENT_SCENE_PATH);
+
+            // Configure EditorBuildSettings so main.unity is default scene 0
+            EditorBuildSettings.scenes = new EditorBuildSettingsScene[]
+            {
+                new EditorBuildSettingsScene(PRIMARY_SCENE_PATH, true),
+                new EditorBuildSettingsScene(ASCENT_SCENE_PATH, true)
+            };
+
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
-            Debug.Log($"<color=green>[V-Strike]</color> Successfully built full Ascent Tactical Map with Complete HUD at: {SCENE_PATH}");
+            Debug.Log($"<color=green>[V-Strike]</color> Successfully built full Ascent Tactical Map with Complete HUD at: {PRIMARY_SCENE_PATH}");
         }
 
         private static void EnsureMaterialsExist()
