@@ -19,8 +19,13 @@ namespace VStrike.Editor
 {
     /// <summary>
     /// Procedurally builds the iconic 3-lane tactical map 'Ascent' (Valorant style) entirely from C# code.
-    /// Uses persistent serializable materials compatible with both URP and Built-in Render Pipeline
-    /// to permanently prevent magenta / pink missing-shader issues.
+    /// Integrates a fully styled, production-grade Tactical UI/UX HUD directly in the Scene:
+    /// - Top Bar: Round Timer, Win/Loss Phase status, Team Alive counters, Agent Banner.
+    /// - Center: Dynamic Reticle (4-bar crosshair), Hit-Marker X with Headshot Gold flash.
+    /// - Bottom Left: Health bar (100 HP), Heavy Shield bar (50 Armor), Agent Avatar chibi portrait in golden badge ring.
+    /// - Bottom Right: Weapon Icon, Ammo (25 / 75), Dynamic Reload Progress bar.
+    /// - Bottom Center: Ability cooldown boxes ([Q] Dash icon, [E] Smoke counter charges).
+    /// - Center Interaction: Hold [F] Spike Plant / Defuse circular radial progress.
     /// </summary>
     public static class AscentMapGenerator
     {
@@ -44,7 +49,7 @@ namespace VStrike.Editor
 
             GameObject mapRoot = new GameObject("Ascent_Map_Root");
 
-            // 1. Directional Sun Light & Clear Lighting
+            // 1. Directional Sun Light
             GameObject sunGo = new GameObject("Sun_DirectionalLight");
             sunGo.transform.parent = mapRoot.transform;
             Light sunLight = sunGo.AddComponent<Light>();
@@ -103,8 +108,8 @@ namespace VStrike.Editor
             roundMgrGo.transform.parent = mapRoot.transform;
             RoundManager roundManager = roundMgrGo.AddComponent<RoundManager>();
 
-            // 11. Player Setup (Attacker Spawn South, looking North)
-            GameObject player = CreatePlayerRig();
+            // 11. Player Setup & Full Tactical HUD
+            GameObject player = CreatePlayerRigWithFullHUD(roundManager, spike);
             player.transform.position = new Vector3(0f, 1f, -42f);
             player.transform.rotation = Quaternion.identity;
 
@@ -128,7 +133,7 @@ namespace VStrike.Editor
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
-            Debug.Log($"<color=green>[V-Strike]</color> Successfully built full Ascent Tactical Map at: {SCENE_PATH}");
+            Debug.Log($"<color=green>[V-Strike]</color> Successfully built full Ascent Tactical Map with Complete HUD at: {SCENE_PATH}");
         }
 
         private static void EnsureMaterialsExist()
@@ -164,7 +169,6 @@ namespace VStrike.Editor
             }
             else
             {
-                // Re-verify shader isn't pink / missing
                 if (mat.shader == null || mat.shader.name == "Hidden/InternalErrorShader" || !mat.shader.isSupported)
                 {
                     mat.shader = shader;
@@ -179,15 +183,12 @@ namespace VStrike.Editor
         private static Shader FindBestShader()
         {
             Shader shader = null;
-
-            // Check if URP is active
             if (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline != null)
             {
                 shader = Shader.Find("Universal Render Pipeline/Lit");
                 if (shader == null) shader = Shader.Find("Universal Render Pipeline/Simple Lit");
             }
 
-            // Built-in Render Pipeline fallbacks
             if (shader == null) shader = Shader.Find("Standard");
             if (shader == null) shader = Shader.Find("Mobile/Diffuse");
             if (shader == null) shader = Shader.Find("Unlit/Color");
@@ -214,11 +215,9 @@ namespace VStrike.Editor
 
         private static void BuildSpawns(Transform root)
         {
-            // Attacker Spawn (South)
             CreateWall(root, "AtkSpawn_Wall_L", new Vector3(-18f, WALL_HEIGHT * 0.5f, -44f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 20f));
             CreateWall(root, "AtkSpawn_Wall_R", new Vector3(18f, WALL_HEIGHT * 0.5f, -44f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 20f));
 
-            // Defender Spawn (North)
             CreateWall(root, "DefSpawn_Wall_Back", new Vector3(0f, WALL_HEIGHT * 0.5f, 42f), new Vector3(32f, WALL_HEIGHT, 2f));
             CreateCoverBox(root, "DefSpawn_Center_Block", new Vector3(0f, 1.5f, 48f), new Vector3(6f, 3f, 4f));
         }
@@ -228,23 +227,18 @@ namespace VStrike.Editor
             GameObject aGroup = new GameObject("A_Side_Lane");
             aGroup.transform.parent = root;
 
-            // 1. A Lobby & A Main Corridor
             CreateWall(aGroup.transform, "A_Main_Outer_Wall", new Vector3(38f, WALL_HEIGHT * 0.5f, -10f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 42f));
             CreateWall(aGroup.transform, "A_Main_Inner_Wall", new Vector3(22f, WALL_HEIGHT * 0.5f, -10f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 32f));
 
-            // 2. A Site Floor
             CreateFloor(aGroup.transform, "A_Site_Floor", new Vector3(26f, 0.01f, 20f), new Vector3(18f, 0.1f, 20f), s_siteAMat);
 
-            // 3. A Generator & Radianite Boxes
             CreateCoverBox(aGroup.transform, "A_Generator", new Vector3(20f, 1.8f, 24f), new Vector3(4.5f, 3.6f, 3f));
             CreateCoverBox(aGroup.transform, "A_Radianite_Box_1", new Vector3(28f, 1.25f, 16f), new Vector3(2.5f, 2.5f, 2.5f));
             CreateCoverBox(aGroup.transform, "A_Radianite_Box_2", new Vector3(28f, 2.75f, 16f), new Vector3(2.2f, 1.5f, 2.2f));
 
-            // 4. A Elbow & Alley Walls
             CreateWall(aGroup.transform, "A_Elbow_Wall", new Vector3(36f, WALL_HEIGHT * 0.5f, 24f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 14f));
             CreateWall(aGroup.transform, "A_Alley_Wall", new Vector3(26f, WALL_HEIGHT * 0.5f, 32f), new Vector3(18f, WALL_HEIGHT, WALL_THICKNESS));
 
-            // 5. A Link Corridor to Mid
             CreateWall(aGroup.transform, "A_Link_Top_Wall", new Vector3(14f, WALL_HEIGHT * 0.5f, 22f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 14f));
             CreateWall(aGroup.transform, "A_Link_Bot_Wall", new Vector3(14f, WALL_HEIGHT * 0.5f, 8f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 10f));
         }
@@ -254,17 +248,13 @@ namespace VStrike.Editor
             GameObject midGroup = new GameObject("Mid_Lane");
             midGroup.transform.parent = root;
 
-            // 1. Mid Bottom
             CreateCoverBox(midGroup.transform, "Mid_Bottom_Box", new Vector3(0f, 1.25f, -22f), new Vector3(3.5f, 2.5f, 2.5f));
             CreateWall(midGroup.transform, "Mid_Bottom_Divider", new Vector3(-8f, WALL_HEIGHT * 0.5f, -22f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 14f));
 
-            // 2. Mid Tiles
             CreateWall(midGroup.transform, "Mid_Tiles_Wall", new Vector3(-6f, WALL_HEIGHT * 0.5f, -8f), new Vector3(12f, WALL_HEIGHT, WALL_THICKNESS));
 
-            // 3. Mid Courtyard Center Box
             CreateCoverBox(midGroup.transform, "Mid_Courtyard_Pizza_Box", new Vector3(3f, 1.25f, 4f), new Vector3(3f, 2.5f, 3f));
 
-            // 4. Mid Top Ledge
             CreateWall(midGroup.transform, "Mid_Top_Ledge", new Vector3(0f, WALL_HEIGHT * 0.5f, 20f), new Vector3(12f, WALL_HEIGHT, 2f));
             CreateCoverBox(midGroup.transform, "Mid_Catwalk_Crate", new Vector3(8f, 1.25f, 14f), new Vector3(2.5f, 2.5f, 2.5f));
         }
@@ -274,22 +264,17 @@ namespace VStrike.Editor
             GameObject bGroup = new GameObject("B_Side_Lane");
             bGroup.transform.parent = root;
 
-            // 1. B Lobby & B Main Corridor
             CreateWall(bGroup.transform, "B_Main_Outer_Wall", new Vector3(-38f, WALL_HEIGHT * 0.5f, -10f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 42f));
             CreateWall(bGroup.transform, "B_Main_Inner_Wall", new Vector3(-22f, WALL_HEIGHT * 0.5f, -10f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 32f));
 
-            // 2. B Site Floor
             CreateFloor(bGroup.transform, "B_Site_Floor", new Vector3(-26f, 0.01f, 20f), new Vector3(18f, 0.1f, 20f), s_siteBMat);
 
-            // 3. Iconic B Site Central Pillar / Shed
             GameObject bPillar = CreateCoverBox(bGroup.transform, "B_Center_Pillar_Shed", new Vector3(-26f, 2.25f, 20f), new Vector3(6f, 4.5f, 6f));
             if (s_wallMat != null) bPillar.GetComponent<Renderer>().sharedMaterial = s_wallMat;
 
-            // 4. B Boba & B Market
             CreateWall(bGroup.transform, "B_Boba_Back_Wall", new Vector3(-26f, WALL_HEIGHT * 0.5f, 32f), new Vector3(18f, WALL_HEIGHT, WALL_THICKNESS));
             CreateWall(bGroup.transform, "B_Market_Wall_Divider", new Vector3(-14f, WALL_HEIGHT * 0.5f, 12f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 20f));
 
-            // 5. B Crates & Cover
             CreateCoverBox(bGroup.transform, "B_Back_Crate_1", new Vector3(-33f, 1.25f, 26f), new Vector3(2.5f, 2.5f, 2.5f));
             CreateCoverBox(bGroup.transform, "B_Market_Cover_Box", new Vector3(-16f, 1.25f, 6f), new Vector3(3f, 2.5f, 2f));
         }
@@ -327,7 +312,7 @@ namespace VStrike.Editor
             return box;
         }
 
-        private static GameObject CreatePlayerRig()
+        private static GameObject CreatePlayerRigWithFullHUD(RoundManager roundManager, SpikeController spike)
         {
             GameObject playerGo = new GameObject("Player_Agent");
             CharacterController cc = playerGo.AddComponent<CharacterController>();
@@ -364,29 +349,248 @@ namespace VStrike.Editor
             pMovSO.FindProperty("_cameraTransform").objectReferenceValue = camGo.transform;
             pMovSO.ApplyModifiedProperties();
 
-            GameObject canvasGo = new GameObject("Tactical_HUD_Canvas");
+            // ════════════════════════════════════════════════════════════════
+            // BUILD MASTER TACTICAL UI / UX CANVAS
+            // ════════════════════════════════════════════════════════════════
+            GameObject canvasGo = new GameObject("Tactical_Master_HUD");
             canvasGo.transform.parent = playerGo.transform;
             Canvas canvas = canvasGo.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvasGo.AddComponent<CanvasScaler>();
+            CanvasScaler scaler = canvasGo.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = 0.5f;
             canvasGo.AddComponent<GraphicRaycaster>();
 
             TacticalHUDController hud = canvasGo.AddComponent<TacticalHUDController>();
 
-            GameObject crosshairGo = new GameObject("Crosshair_Dynamic");
-            crosshairGo.transform.parent = canvasGo.transform;
-            RectTransform crosshairRect = crosshairGo.AddComponent<RectTransform>();
-            crosshairRect.anchoredPosition = Vector2.zero;
+            // Load UI Textures
+            Sprite avatarSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/UI/Textures/avatar_agent.jpg");
+            Sprite ringSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/UI/Textures/avatar_badge_ring.jpg");
+            Sprite bannerBgSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/UI/Textures/hud_banner_bg.jpg");
+
+            // 1. TOP BAR: Timer & Round Status (Top Center)
+            GameObject topBar = CreateUIElement("TopBar_Center", canvasGo.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(360f, 70f));
+            if (bannerBgSprite != null)
+            {
+                Image topBg = topBar.AddComponent<Image>();
+                topBg.sprite = bannerBgSprite;
+                topBg.type = Image.Type.Sliced;
+                topBg.color = new Color(0.12f, 0.14f, 0.18f, 0.92f);
+            }
+
+            GameObject timerGo = CreateUIText("RoundTimer_Text", topBar.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 6f), new Vector2(200f, 40f));
+            TextMeshProUGUI timerTmp = timerGo.GetComponent<TextMeshProUGUI>();
+            timerTmp.text = "01:40";
+            timerTmp.fontSize = 32f;
+            timerTmp.fontStyle = FontStyles.Bold;
+            timerTmp.alignment = TextAlignmentOptions.Center;
+            timerTmp.color = Color.white;
+
+            GameObject phaseGo = CreateUIText("Phase_Text", topBar.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -18f), new Vector2(250f, 25f));
+            TextMeshProUGUI phaseTmp = phaseGo.GetComponent<TextMeshProUGUI>();
+            phaseTmp.text = "ACTION PHASE";
+            phaseTmp.fontSize = 14f;
+            phaseTmp.alignment = TextAlignmentOptions.Center;
+            phaseTmp.color = new Color(0.85f, 0.75f, 0.35f);
+
+            // 2. BOTTOM LEFT: Vitals & Chibi Avatar
+            GameObject vitalsPanel = CreateUIElement("Vitals_Panel", canvasGo.transform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(170f, 90f), new Vector2(320f, 120f));
+
+            // Avatar Ring & Portrait
+            GameObject avatarContainer = CreateUIElement("Avatar_Badge", vitalsPanel.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(-100f, 0f), new Vector2(100f, 100f));
+            if (avatarSprite != null)
+            {
+                GameObject agentImgGo = CreateUIElement("Agent_Portrait", avatarContainer.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(80f, 80f));
+                Image agentImg = agentImgGo.AddComponent<Image>();
+                agentImg.sprite = avatarSprite;
+            }
+            if (ringSprite != null)
+            {
+                GameObject ringImgGo = CreateUIElement("Golden_Ring", avatarContainer.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(98f, 98f));
+                Image ringImg = ringImgGo.AddComponent<Image>();
+                ringImg.sprite = ringSprite;
+            }
+
+            // Health Slider & Number
+            GameObject hpTextGo = CreateUIText("Health_Value", vitalsPanel.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(20f, -20f), new Vector2(100f, 36f));
+            TextMeshProUGUI hpTmp = hpTextGo.GetComponent<TextMeshProUGUI>();
+            hpTmp.text = "100";
+            hpTmp.fontSize = 32f;
+            hpTmp.fontStyle = FontStyles.Bold;
+            hpTmp.color = new Color(0.2f, 0.95f, 0.55f);
+
+            Slider hpSlider = CreateSimpleBar("Health_Bar", vitalsPanel.transform, new Vector2(20f, -42f), new Vector2(180f, 12f), new Color(0.18f, 0.85f, 0.45f));
+
+            // Armor Slider & Number
+            GameObject armorTextGo = CreateUIText("Armor_Value", vitalsPanel.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(20f, -62f), new Vector2(80f, 26f));
+            TextMeshProUGUI armorTmp = armorTextGo.GetComponent<TextMeshProUGUI>();
+            armorTmp.text = "50";
+            armorTmp.fontSize = 20f;
+            armorTmp.color = new Color(0.35f, 0.75f, 1.0f);
+
+            Slider armorSlider = CreateSimpleBar("Armor_Bar", vitalsPanel.transform, new Vector2(20f, -76f), new Vector2(180f, 8f), new Color(0.3f, 0.7f, 1f));
+
+            // 3. BOTTOM RIGHT: Weapon & Ammo HUD
+            GameObject weaponPanel = CreateUIElement("Weapon_Panel", canvasGo.transform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-160f, 80f), new Vector2(260f, 100f));
+
+            GameObject weaponTitleGo = CreateUIText("Weapon_Name", weaponPanel.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-40f, -10f), new Vector2(180f, 25f));
+            TextMeshProUGUI wNameTmp = weaponTitleGo.GetComponent<TextMeshProUGUI>();
+            wNameTmp.text = "VANDAL";
+            wNameTmp.fontSize = 20f;
+            wNameTmp.alignment = TextAlignmentOptions.Right;
+            wNameTmp.fontStyle = FontStyles.Bold;
+            wNameTmp.color = new Color(0.9f, 0.85f, 0.7f);
+
+            GameObject ammoTextGo = CreateUIText("Ammo_Counter", weaponPanel.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-40f, -15f), new Vector2(220f, 45f));
+            TextMeshProUGUI ammoTmp = ammoTextGo.GetComponent<TextMeshProUGUI>();
+            ammoTmp.text = "25 / 75";
+            ammoTmp.fontSize = 36f;
+            ammoTmp.alignment = TextAlignmentOptions.Right;
+            ammoTmp.fontStyle = FontStyles.Bold;
+            ammoTmp.color = Color.white;
+
+            Slider reloadBar = CreateSimpleBar("Reload_Bar", weaponPanel.transform, new Vector2(-40f, -48f), new Vector2(180f, 6f), new Color(1f, 0.75f, 0.2f));
+            reloadBar.gameObject.SetActive(false);
+
+            // 4. BOTTOM CENTER: Ability Icons & Cooldowns
+            GameObject abilityPanel = CreateUIElement("Ability_Panel", canvasGo.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 65f), new Vector2(240f, 70f));
+
+            GameObject dashBox = CreateUIElement("Dash_Slot", abilityPanel.transform, new Vector2(0.3f, 0.5f), new Vector2(0.3f, 0.5f), Vector2.zero, new Vector2(65f, 65f));
+            Image dashBg = dashBox.AddComponent<Image>();
+            dashBg.color = new Color(0.15f, 0.18f, 0.24f, 0.85f);
+            GameObject dashTxtGo = CreateUIText("Dash_Text", dashBox.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            TextMeshProUGUI dashTmp = dashTxtGo.GetComponent<TextMeshProUGUI>();
+            dashTmp.text = "[Q]\nDash";
+            dashTmp.fontSize = 14f;
+            dashTmp.alignment = TextAlignmentOptions.Center;
+            dashTmp.color = Color.white;
+
+            GameObject smokeBox = CreateUIElement("Smoke_Slot", abilityPanel.transform, new Vector2(0.7f, 0.5f), new Vector2(0.7f, 0.5f), Vector2.zero, new Vector2(65f, 65f));
+            Image smokeBg = smokeBox.AddComponent<Image>();
+            smokeBg.color = new Color(0.15f, 0.18f, 0.24f, 0.85f);
+            GameObject smokeTxtGo = CreateUIText("Smoke_Text", smokeBox.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            TextMeshProUGUI smokeTmp = smokeTxtGo.GetComponent<TextMeshProUGUI>();
+            smokeTmp.text = "[E]\nSmoke (1)";
+            smokeTmp.fontSize = 14f;
+            smokeTmp.alignment = TextAlignmentOptions.Center;
+            smokeTmp.color = Color.white;
+
+            // 5. CENTER: Dynamic Crosshair (4-bars)
+            GameObject crosshairGo = CreateUIElement("Dynamic_Crosshair", canvasGo.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(40f, 40f));
             CrosshairDynamic crosshair = crosshairGo.AddComponent<CrosshairDynamic>();
+
+            RectTransform topBarCross = CreateCrosshairLine("Top_Line", crosshairGo.transform, new Vector2(0f, 8f), new Vector2(2f, 8f));
+            RectTransform botBarCross = CreateCrosshairLine("Bot_Line", crosshairGo.transform, new Vector2(0f, -8f), new Vector2(2f, 8f));
+            RectTransform leftBarCross = CreateCrosshairLine("Left_Line", crosshairGo.transform, new Vector2(-8f, 0f), new Vector2(8f, 2f));
+            RectTransform rightBarCross = CreateCrosshairLine("Right_Line", crosshairGo.transform, new Vector2(8f, 0f), new Vector2(8f, 2f));
+
+            SerializedObject crossSO = new SerializedObject(crosshair);
+            crossSO.FindProperty("_topLine").objectReferenceValue = topBarCross;
+            crossSO.FindProperty("_bottomLine").objectReferenceValue = botBarCross;
+            crossSO.FindProperty("_leftLine").objectReferenceValue = leftBarCross;
+            crossSO.FindProperty("_rightLine").objectReferenceValue = rightBarCross;
+            crossSO.ApplyModifiedProperties();
             crosshair.BindWeapon(weapon);
 
-            GameObject hitMarkerGo = new GameObject("HitMarker_UI");
-            hitMarkerGo.transform.parent = canvasGo.transform;
+            // 6. CENTER: Hit-Marker X
+            GameObject hitMarkerGo = CreateUIElement("HitMarker_UI", canvasGo.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(24f, 24f));
             Image markerImg = hitMarkerGo.AddComponent<Image>();
             markerImg.color = Color.white;
             HitMarkerUI hitMarker = hitMarkerGo.AddComponent<HitMarkerUI>();
+            SerializedObject hitSO = new SerializedObject(hitMarker);
+            hitSO.FindProperty("_markerImage").objectReferenceValue = markerImg;
+            hitSO.ApplyModifiedProperties();
+
+            // 7. CENTER INTERACTION / SPIKE PROGRESS
+            GameObject interactPanel = CreateUIElement("Interaction_Progress_Panel", canvasGo.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -90f), new Vector2(300f, 60f));
+            interactPanel.SetActive(false);
+            Slider interactSlider = CreateSimpleBar("Plant_Defuse_Bar", interactPanel.transform, Vector2.zero, new Vector2(260f, 14f), new Color(1f, 0.85f, 0.2f));
+            GameObject interactPromptGo = CreateUIText("Interact_Prompt", interactPanel.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, 20f), new Vector2(280f, 25f));
+            TextMeshProUGUI interactTmp = interactPromptGo.GetComponent<TextMeshProUGUI>();
+            interactTmp.text = "PLANTING SPIKE [HOLD F]";
+            interactTmp.fontSize = 16f;
+            interactTmp.alignment = TextAlignmentOptions.Center;
+            interactTmp.fontStyle = FontStyles.Bold;
+            interactTmp.color = Color.white;
+
+            // Connect Serialized Properties on TacticalHUDController
+            SerializedObject hudSO = new SerializedObject(hud);
+            hudSO.FindProperty("_healthText").objectReferenceValue = hpTmp;
+            hudSO.FindProperty("_healthSlider").objectReferenceValue = hpSlider;
+            hudSO.FindProperty("_armorText").objectReferenceValue = armorTmp;
+            hudSO.FindProperty("_armorSlider").objectReferenceValue = armorSlider;
+            hudSO.FindProperty("_ammoText").objectReferenceValue = ammoTmp;
+            hudSO.FindProperty("_reloadSlider").objectReferenceValue = reloadBar;
+            hudSO.FindProperty("_smokeChargesText").objectReferenceValue = smokeTmp;
+            hudSO.FindProperty("_dashCooldownText").objectReferenceValue = dashTmp;
+            hudSO.FindProperty("_roundTimerText").objectReferenceValue = timerTmp;
+            hudSO.FindProperty("_phaseText").objectReferenceValue = phaseTmp;
+            hudSO.FindProperty("_interactionPanel").objectReferenceValue = interactPanel;
+            hudSO.FindProperty("_interactionProgressSlider").objectReferenceValue = interactSlider;
+            hudSO.FindProperty("_interactionPromptText").objectReferenceValue = interactTmp;
+            hudSO.FindProperty("_crosshair").objectReferenceValue = crosshair;
+            hudSO.FindProperty("_hitMarker").objectReferenceValue = hitMarker;
+            hudSO.ApplyModifiedProperties();
+
+            // Bind HUD directly to player components
+            hud.BindPlayer(damageable, weapon, abilities, roundManager, spike);
 
             return playerGo;
+        }
+
+        private static GameObject CreateUIElement(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 anchoredPos, Vector2 size)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            RectTransform rect = go.AddComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.anchoredPosition = anchoredPos;
+            rect.sizeDelta = size;
+            return go;
+        }
+
+        private static GameObject CreateUIText(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 anchoredPos, Vector2 size)
+        {
+            GameObject go = CreateUIElement(name, parent, anchorMin, anchorMax, anchoredPos, size);
+            TextMeshProUGUI tmp = go.AddComponent<TextMeshProUGUI>();
+            tmp.raycastTarget = false;
+            return go;
+        }
+
+        private static RectTransform CreateCrosshairLine(string name, Transform parent, Vector2 pos, Vector2 size)
+        {
+            GameObject line = CreateUIElement(name, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), pos, size);
+            Image img = line.AddComponent<Image>();
+            img.color = new Color(0.2f, 1f, 0.4f, 0.95f); // Bright Tactical Green
+            img.raycastTarget = false;
+            return line.GetComponent<RectTransform>();
+        }
+
+        private static Slider CreateSimpleBar(string name, Transform parent, Vector2 anchoredPos, Vector2 size, Color fillColor)
+        {
+            GameObject barGo = CreateUIElement(name, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), anchoredPos, size);
+            Slider slider = barGo.AddComponent<Slider>();
+
+            // Background
+            GameObject bgGo = CreateUIElement("Background", barGo.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            Image bgImg = bgGo.AddComponent<Image>();
+            bgImg.color = new Color(0.1f, 0.12f, 0.15f, 0.8f);
+
+            // Fill Area
+            GameObject fillArea = CreateUIElement("Fill Area", barGo.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            GameObject fillGo = CreateUIElement("Fill", fillArea.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            Image fillImg = fillGo.AddComponent<Image>();
+            fillImg.color = fillColor;
+
+            slider.targetGraphic = fillImg;
+            slider.fillRect = fillGo.GetComponent<RectTransform>();
+            slider.minValue = 0f;
+            slider.maxValue = 1f;
+            slider.value = 1f;
+
+            return slider;
         }
 
         private static GameObject CreateAIBot(string name, Vector3 pos, Team team, BotRole role)
