@@ -6,6 +6,7 @@ using VStrike.Economy;
 using VStrike.Player;
 using VStrike.Round;
 using VStrike.Weapons;
+using Cursor = UnityEngine.Cursor;
 
 namespace VStrike.UI
 {
