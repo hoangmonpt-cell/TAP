@@ -8,6 +8,7 @@ using VStrike.Combat;
 using VStrike.Abilities;
 using VStrike.Round;
 using VStrike.UI;
+using Unity.Cinemachine;
 
 namespace VStrike.Editor
 {
@@ -114,10 +115,56 @@ namespace VStrike.Editor
 
             hudController.BindPlayer(damageable, weapon, abilities, roundManager, spike);
 
+            // 4. Attach Cinemachine to Camera
+            Camera cam = playerGo.GetComponentInChildren<Camera>();
+            if (cam != null)
+            {
+                if (cam.GetComponent<CinemachineBrain>() == null)
+                {
+                    cam.gameObject.AddComponent<CinemachineBrain>();
+                }
+
+                Transform existingVcam = cam.transform.Find("CM_FPS_VirtualCamera");
+                if (existingVcam == null)
+                {
+                    GameObject vcamGo = new GameObject("CM_FPS_VirtualCamera");
+                    vcamGo.transform.parent = cam.transform;
+                    vcamGo.transform.localPosition = Vector3.zero;
+                    CinemachineCamera cmCam = vcamGo.AddComponent<CinemachineCamera>();
+                    cmCam.Priority = 10;
+                }
+            }
+
+            // 5. Attach Default Capsule Model to Player if missing
+            Transform existingCapsule = playerGo.transform.Find("Player_Capsule_Model");
+            if (existingCapsule == null)
+            {
+                const string BODY_PREFAB_PATH = "Assets/AssetHunts!/GameDev Essential Kit - Capsule/Asset/Capsule Full Body/Body_AA_01.prefab";
+                const string EYE_PREFAB_PATH = "Assets/AssetHunts!/GameDev Essential Kit - Capsule/Asset/Capsule Eye/Eyes_Basic_Male_01.prefab";
+
+                GameObject bodyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(BODY_PREFAB_PATH);
+                if (bodyPrefab != null)
+                {
+                    GameObject visual = Object.Instantiate(bodyPrefab, playerGo.transform);
+                    visual.name = "Player_Capsule_Model";
+                    visual.transform.localPosition = Vector3.zero;
+                    visual.transform.localRotation = Quaternion.identity;
+
+                    GameObject eyePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(EYE_PREFAB_PATH);
+                    if (eyePrefab != null)
+                    {
+                        GameObject eyes = Object.Instantiate(eyePrefab, visual.transform);
+                        eyes.name = "Capsule_Eyes";
+                        eyes.transform.localPosition = new Vector3(0f, 1.25f, 0.45f);
+                        eyes.transform.localRotation = Quaternion.identity;
+                    }
+                }
+            }
+
             // Mark Scene Dirty so changes persist
             UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene());
 
-            Debug.Log("<color=green>[V-Strike]</color> Successfully injected official 7-Zone Valorant HUD (UIDocument + UXML + USS) into active scene!");
+            Debug.Log("<color=green>[V-Strike]</color> Successfully injected official 7-Zone Valorant HUD + Cinemachine + Default Capsule into active scene!");
         }
     }
 }

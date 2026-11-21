@@ -13,6 +13,7 @@ using VStrike.Round;
 using VStrike.AI;
 using VStrike.UI;
 using Unity.AI.Navigation;
+using Unity.Cinemachine;
 
 namespace VStrike.Editor
 {
@@ -348,6 +349,18 @@ namespace VStrike.Editor
             pMovSO.FindProperty("_cameraTransform").objectReferenceValue = camGo.transform;
             pMovSO.ApplyModifiedProperties();
 
+            // 1. Cinemachine Setup
+            CinemachineBrain brain = camGo.AddComponent<CinemachineBrain>();
+
+            GameObject vcamGo = new GameObject("CM_FPS_VirtualCamera");
+            vcamGo.transform.parent = camGo.transform;
+            vcamGo.transform.localPosition = Vector3.zero;
+            CinemachineCamera cmCam = vcamGo.AddComponent<CinemachineCamera>();
+            cmCam.Priority = 10;
+
+            // 2. Default Capsule Visual Body for Player
+            AttachCapsuleVisual(playerGo.transform, true);
+
             // ════════════════════════════════════════════════════════════════
             // ATTACH OFFICIAL 7-ZONE VALORANT UI TOOLKIT HUD
             // ════════════════════════════════════════════════════════════════
@@ -363,11 +376,44 @@ namespace VStrike.Editor
             return playerGo;
         }
 
+        private static void AttachCapsuleVisual(Transform parent, bool isPlayer)
+        {
+            const string BODY_PREFAB_PATH = "Assets/AssetHunts!/GameDev Essential Kit - Capsule/Asset/Capsule Full Body/Body_AA_01.prefab";
+            const string EYE_PREFAB_PATH = "Assets/AssetHunts!/GameDev Essential Kit - Capsule/Asset/Capsule Eye/Eyes_Basic_Male_01.prefab";
+
+            GameObject bodyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(BODY_PREFAB_PATH);
+            if (bodyPrefab != null)
+            {
+                GameObject visual = Object.Instantiate(bodyPrefab, parent);
+                visual.name = isPlayer ? "Player_Capsule_Model" : "Bot_Capsule_Model";
+                visual.transform.localPosition = Vector3.zero;
+                visual.transform.localRotation = Quaternion.identity;
+
+                // Attach Eyes
+                GameObject eyePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(EYE_PREFAB_PATH);
+                if (eyePrefab != null)
+                {
+                    GameObject eyes = Object.Instantiate(eyePrefab, visual.transform);
+                    eyes.name = "Capsule_Eyes";
+                    eyes.transform.localPosition = new Vector3(0f, 1.25f, 0.45f);
+                    eyes.transform.localRotation = Quaternion.identity;
+                }
+            }
+        }
+
         private static GameObject CreateAIBot(string name, Vector3 pos, Team team, BotRole role)
         {
-            GameObject botGo = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            botGo.name = name;
+            GameObject botGo = new GameObject(name);
             botGo.transform.position = pos;
+
+            // Character Capsule Collider
+            CapsuleCollider col = botGo.AddComponent<CapsuleCollider>();
+            col.height = 1.8f;
+            col.radius = 0.45f;
+            col.center = new Vector3(0f, 0.9f, 0f);
+
+            // Attach Default Capsule Character Model
+            AttachCapsuleVisual(botGo.transform, false);
 
             UnityEngine.AI.NavMeshAgent nav = botGo.AddComponent<UnityEngine.AI.NavMeshAgent>();
             nav.speed = 4.2f;
@@ -381,9 +427,9 @@ namespace VStrike.Editor
 
             GameObject headGo = new GameObject("Head_Hitbox");
             headGo.transform.parent = botGo.transform;
-            headGo.transform.localPosition = new Vector3(0f, 0.7f, 0f);
+            headGo.transform.localPosition = new Vector3(0f, 1.4f, 0f);
             SphereCollider headCol = headGo.AddComponent<SphereCollider>();
-            headCol.radius = 0.25f;
+            headCol.radius = 0.3f;
             HitboxComponent headHitbox = headGo.AddComponent<HitboxComponent>();
 
             AIBotBrain brain = botGo.AddComponent<AIBotBrain>();
