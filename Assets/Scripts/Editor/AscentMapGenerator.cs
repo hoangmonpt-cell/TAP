@@ -123,7 +123,7 @@ namespace VStrike.Editor
             economy.Initialize(EconomyManager.STARTING_CREDITS, Team.Attackers);
 
             // 11. Player Setup & Full Tactical HUD
-            GameObject player = CreatePlayerRigWithFullHUD(roundManager, spike);
+            GameObject player = CreatePlayerRigWithFullHUD(roundManager, spike, economy);
             player.transform.position = new Vector3(0f, 1f, -42f);
             player.transform.rotation = Quaternion.identity;
 
@@ -335,7 +335,7 @@ namespace VStrike.Editor
             return box;
         }
 
-        private static GameObject CreatePlayerRigWithFullHUD(RoundManager roundManager, SpikeController spike)
+        private static GameObject CreatePlayerRigWithFullHUD(RoundManager roundManager, SpikeController spike, EconomyManager economy)
         {
             GameObject playerGo = new GameObject("Player_Agent");
             CharacterController cc = playerGo.AddComponent<CharacterController>();
@@ -428,6 +428,19 @@ namespace VStrike.Editor
 
             ValorantHUDController vHud = playerGo.AddComponent<ValorantHUDController>();
             vHud.BindPlayer(damageable, weapon, abilities, roundManager, spike);
+
+            // ════════════════════════════════════════════════════════════════
+            // ATTACH VALORANT TACTICAL BUY MENU (UI TOOLKIT)
+            // ════════════════════════════════════════════════════════════════
+            GameObject buyMenuGo = new GameObject("BuyMenu_UIDocument");
+            buyMenuGo.transform.parent = playerGo.transform;
+            UIDocument buyMenuDoc = buyMenuGo.AddComponent<UIDocument>();
+            VisualTreeAsset buyMenuUxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/BuyMenu.uxml");
+            if (buyMenuUxml != null) buyMenuDoc.visualTreeAsset = buyMenuUxml;
+            if (panelSettings != null) buyMenuDoc.panelSettings = panelSettings;
+
+            BuyMenuController buyMenu = buyMenuGo.AddComponent<BuyMenuController>();
+            buyMenu.BindPlayer(economy, weapon, damageable, input, roundManager);
 
             return playerGo;
         }

@@ -5,7 +5,7 @@
 > **Layer**: `Feature`  
 > **System**: `Buy Menu UI`  
 > **Created**: 2026-11-21  
-> **Status**: Ready  
+> **Status**: Complete  
 
 ---
 
@@ -24,7 +24,8 @@ Thiết kế và lập trình giao diện Buy Menu UI Toolkit theo ảnh tham ch
 
 ## 2. Acceptance Criteria
 
-- [ ] File `BuyMenu.uxml` và `BuyMenu.uss` dàn layout chuẩn xác theo ảnh tham chiếu.
-- [ ] Bấm phím `B` toggle mở/tắt menu mượt mà, tự động mở khóa con trỏ chuột khi mở menu.
-- [ ] Mua vũ khí thành công khi đủ tiền, cập nhật súng trên tay và cập nhật số dư tiền trên HUD.
-- [ ] Hiển thị thông số chi tiết của súng khi di chuột hoặc click vào ô vũ khí.
+- [x] File `BuyMenu.uxml` và `BuyMenu.uss` dàn layout chuẩn xác theo ảnh tham chiếu.
+- [x] Bấm phím `B` toggle mở/tắt menu mượt mà, tự động mở khóa con trỏ chuột khi mở menu.
+- [x] Mua vũ khí thành công khi đủ tiền, cập nhật súng trên tay và cập nhật số dư tiền trên HUD.
+- [x] Hiển thị thông số chi tiết của súng khi di chuột hoặc click vào ô vũ khí.
+- [x] Có Unit Test kiểm tra logic mở/tắt menu và quản lý input (`BuyMenuControllerTests.cs`).
