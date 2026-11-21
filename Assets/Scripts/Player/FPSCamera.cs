@@ -135,6 +135,11 @@ namespace VStrike.Player
             }
         }
 
+        private void LateUpdate()
+        {
+            ApplyRotation();
+        }
+
         public void SetCursorLock(bool locked)
         {
             Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;

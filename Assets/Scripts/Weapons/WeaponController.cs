@@ -60,9 +60,21 @@ namespace VStrike.Weapons
             if (_firingCamera == null) _firingCamera = Camera.main;
             if (_fpsCamera == null) _fpsCamera = GetComponentInParent<FPSCamera>();
             if (_playerMovement == null) _playerMovement = GetComponentInParent<PlayerMovement>();
+            if (_viewmodel == null) _viewmodel = GetComponent<FPSWeaponViewmodel>();
             if (_viewmodel == null) _viewmodel = GetComponentInChildren<FPSWeaponViewmodel>();
 
             InitializeAmmo();
+        }
+
+        private void Start()
+        {
+            if (_viewmodel == null) _viewmodel = GetComponent<FPSWeaponViewmodel>();
+            if (_viewmodel == null) _viewmodel = GetComponentInChildren<FPSWeaponViewmodel>();
+
+            if (_viewmodel != null && _weaponData != null && _weaponData.WeaponPrefab != null)
+            {
+                _viewmodel.AttachWeaponModel(_weaponData.WeaponPrefab, scale: 0.01f);
+            }
         }
 
         public void EquipWeaponData(WeaponData data)
@@ -70,9 +82,12 @@ namespace VStrike.Weapons
             _weaponData = data;
             InitializeAmmo();
 
+            if (_viewmodel == null) _viewmodel = GetComponent<FPSWeaponViewmodel>();
+            if (_viewmodel == null) _viewmodel = GetComponentInChildren<FPSWeaponViewmodel>();
+
             if (_viewmodel != null && _weaponData != null && _weaponData.WeaponPrefab != null)
             {
-                _viewmodel.AttachWeaponModel(_weaponData.WeaponPrefab);
+                _viewmodel.AttachWeaponModel(_weaponData.WeaponPrefab, scale: 0.01f);
             }
         }
 

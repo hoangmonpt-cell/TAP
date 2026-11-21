@@ -240,15 +240,24 @@ namespace VStrike.Weapons
 
         /// <summary>
         /// Instantiates or equips a 3D gun model inside the viewmodel socket.
+        /// Scales PolyOne centimeter-scaled FBX meshes to Unity meter scale (default 0.01f).
         /// </summary>
-        public GameObject AttachWeaponModel(GameObject weaponPrefab, Vector3 offset = default, Vector3 euler = default, float scale = 1f)
+        public GameObject AttachWeaponModel(GameObject weaponPrefab, Vector3 offset = default, Vector3 euler = default, float scale = 0.01f)
         {
             if (_weaponHolder == null) _weaponHolder = transform;
 
             // Clear previous model children inside weapon holder
             for (int i = _weaponHolder.childCount - 1; i >= 0; i--)
             {
-                DestroyImmediate(_weaponHolder.GetChild(i).gameObject);
+                GameObject child = _weaponHolder.GetChild(i).gameObject;
+                if (Application.isPlaying)
+                {
+                    Destroy(child);
+                }
+                else
+                {
+                    DestroyImmediate(child);
+                }
             }
 
             if (weaponPrefab == null) return null;
@@ -257,13 +266,30 @@ namespace VStrike.Weapons
             instance.name = weaponPrefab.name + "_ViewmodelInstance";
             instance.transform.localPosition = offset;
             instance.transform.localEulerAngles = euler;
-            instance.transform.localScale = Vector3.one * scale;
+            instance.transform.localScale = Vector3.one * (scale > 0.0001f ? scale : 0.01f);
 
             // Strip colliders from viewmodel so they don't block gameplay raycasts
             Collider[] colliders = instance.GetComponentsInChildren<Collider>();
             foreach (var col in colliders)
             {
-                DestroyImmediate(col);
+                if (Application.isPlaying) Destroy(col);
+                else DestroyImmediate(col);
+            }
+
+            // Ensure materials have valid supported shaders
+            Renderer[] renderers = instance.GetComponentsInChildren<Renderer>();
+            foreach (var r in renderers)
+            {
+                foreach (var mat in r.sharedMaterials)
+                {
+                    if (mat != null && (mat.shader == null || mat.shader.name == "Hidden/InternalErrorShader" || !mat.shader.isSupported))
+                    {
+                        Shader fallback = Shader.Find("Universal Render Pipeline/Lit");
+                        if (fallback == null) fallback = Shader.Find("Universal Render Pipeline/Simple Lit");
+                        if (fallback == null) fallback = Shader.Find("Standard");
+                        if (fallback != null) mat.shader = fallback;
+                    }
+                }
             }
 
             PlayEquipAnimation();

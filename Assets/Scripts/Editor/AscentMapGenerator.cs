@@ -372,7 +372,18 @@ namespace VStrike.Editor
                 GameObject pistolPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/PolyOne/Free Gun/Prefabs/FN_Five_Seven.prefab");
                 pistolData.Initialize("Classic", WeaponCategory.Sidearm, 0, 0.148f, 78f, 26f, 22f, 12, 36, 1.5f, false, false, pistolPrefab);
             }
+
+            SerializedObject weaponSO = new SerializedObject(weapon);
+            weaponSO.FindProperty("_viewmodel").objectReferenceValue = viewmodel;
+            weaponSO.ApplyModifiedProperties();
+
             weapon.EquipWeaponData(pistolData);
+
+            // Pre-bake 3D gun model directly into scene viewmodel socket with 0.01 scale factor
+            if (pistolData != null && pistolData.WeaponPrefab != null)
+            {
+                viewmodel.AttachWeaponModel(pistolData.WeaponPrefab, scale: 0.01f);
+            }
 
             SerializedObject pMovSO = new SerializedObject(movement);
             pMovSO.FindProperty("_characterController").objectReferenceValue = cc;
@@ -389,9 +400,10 @@ namespace VStrike.Editor
             // 1. Cinemachine Setup
             CinemachineBrain brain = camGo.AddComponent<CinemachineBrain>();
 
+            // Place Virtual Camera under playerGo (NOT camGo) to avoid circular CinemachineBrain hierarchy
             GameObject vcamGo = new GameObject("CM_FPS_VirtualCamera");
-            vcamGo.transform.parent = camGo.transform;
-            vcamGo.transform.localPosition = Vector3.zero;
+            vcamGo.transform.parent = playerGo.transform;
+            vcamGo.transform.localPosition = new Vector3(0f, 1.6f, 0f);
             CinemachineCamera cmCam = vcamGo.AddComponent<CinemachineCamera>();
             cmCam.Priority = 10;
 
@@ -402,7 +414,7 @@ namespace VStrike.Editor
             fpsCamSO.FindProperty("_virtualCameraTransform").objectReferenceValue = vcamGo.transform;
             fpsCamSO.ApplyModifiedProperties();
 
-            // 2. Default Capsule Visual Body for Player
+            // 2. Default Capsule Visual Body for Player (Rendered ShadowsOnly so it doesn't block FPS camera)
             AttachCapsuleVisual(playerGo.transform, true);
 
             // ════════════════════════════════════════════════════════════════
@@ -433,6 +445,15 @@ namespace VStrike.Editor
                 visual.transform.localPosition = Vector3.zero;
                 visual.transform.localRotation = Quaternion.identity;
 
+                // For the local first-person player, set shadow casting only so the mesh never clips into the FPS view!
+                if (isPlayer)
+                {
+                    foreach (var r in visual.GetComponentsInChildren<Renderer>())
+                    {
+                        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                    }
+                }
+
                 // Attach Eyes
                 GameObject eyePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(EYE_PREFAB_PATH);
                 if (eyePrefab != null)
@@ -441,6 +462,14 @@ namespace VStrike.Editor
                     eyes.name = "Capsule_Eyes";
                     eyes.transform.localPosition = new Vector3(0f, 1.25f, 0.45f);
                     eyes.transform.localRotation = Quaternion.identity;
+
+                    if (isPlayer)
+                    {
+                        foreach (var r in eyes.GetComponentsInChildren<Renderer>())
+                        {
+                            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                        }
+                    }
                 }
             }
         }
