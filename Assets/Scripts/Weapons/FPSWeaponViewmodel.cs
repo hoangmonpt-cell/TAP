@@ -96,6 +96,100 @@ namespace VStrike.Weapons
             }
 
             transform.localScale = _viewmodelScale;
+
+            if (_handsRigRoot == null)
+            {
+                Transform existing = transform.Find("FPS_Hands_Rig");
+                if (existing != null)
+                {
+                    _handsRigRoot = existing;
+                }
+                else
+                {
+                    BuildProceduralHandsRig();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Generates procedural first-person arms and gloves extending from the lower-right edge
+        /// according to tactical FPS / Valorant specifications.
+        /// </summary>
+        public void BuildProceduralHandsRig()
+        {
+            if (_handsRigRoot != null) return;
+
+            Transform existing = transform.Find("FPS_Hands_Rig");
+            if (existing != null)
+            {
+                _handsRigRoot = existing;
+                return;
+            }
+
+            GameObject handsRoot = new GameObject("FPS_Hands_Rig");
+            handsRoot.transform.parent = transform;
+            handsRoot.transform.localPosition = Vector3.zero;
+            handsRoot.transform.localRotation = Quaternion.identity;
+            handsRoot.transform.localScale = Vector3.one;
+            _handsRigRoot = handsRoot.transform;
+
+            Shader litShader = Shader.Find("Universal Render Pipeline/Lit");
+            if (litShader == null || UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline == null)
+            {
+                litShader = Shader.Find("Standard") ?? Shader.Find("Diffuse");
+            }
+
+            // Sleeve material: dark tactical slate blue (#1E2638)
+            Material sleeveMat = new Material(litShader);
+            sleeveMat.color = new Color(0.12f, 0.15f, 0.22f);
+
+            // Glove material: dark leather (#151515)
+            Material gloveMat = new Material(litShader);
+            gloveMat.color = new Color(0.10f, 0.10f, 0.11f);
+
+            // 1. Right Forearm entering from bottom-right screen edge
+            GameObject rForearm = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            rForearm.name = "Right_Forearm";
+            rForearm.transform.parent = _handsRigRoot;
+            rForearm.transform.localPosition = new Vector3(0.06f, -0.19f, -0.16f);
+            rForearm.transform.localEulerAngles = new Vector3(38f, -12f, 8f);
+            rForearm.transform.localScale = new Vector3(0.075f, 0.18f, 0.075f);
+            rForearm.GetComponent<Renderer>().sharedMaterial = sleeveMat;
+            Collider rCol = rForearm.GetComponent<Collider>();
+            if (rCol != null) { if (Application.isPlaying) Destroy(rCol); else DestroyImmediate(rCol); }
+
+            // 2. Right Glove gripping pistol handle
+            GameObject rHand = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            rHand.name = "Right_Glove";
+            rHand.transform.parent = _handsRigRoot;
+            rHand.transform.localPosition = new Vector3(0.015f, -0.06f, -0.09f);
+            rHand.transform.localEulerAngles = new Vector3(20f, -5f, 0f);
+            rHand.transform.localScale = new Vector3(0.045f, 0.07f, 0.05f);
+            rHand.GetComponent<Renderer>().sharedMaterial = gloveMat;
+            Collider rhCol = rHand.GetComponent<Collider>();
+            if (rhCol != null) { if (Application.isPlaying) Destroy(rhCol); else DestroyImmediate(rhCol); }
+
+            // 3. Left Forearm entering from bottom edge
+            GameObject lForearm = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            lForearm.name = "Left_Forearm";
+            lForearm.transform.parent = _handsRigRoot;
+            lForearm.transform.localPosition = new Vector3(0.00f, -0.20f, -0.15f);
+            lForearm.transform.localEulerAngles = new Vector3(35f, 8f, -6f);
+            lForearm.transform.localScale = new Vector3(0.07f, 0.17f, 0.07f);
+            lForearm.GetComponent<Renderer>().sharedMaterial = sleeveMat;
+            Collider lCol = lForearm.GetComponent<Collider>();
+            if (lCol != null) { if (Application.isPlaying) Destroy(lCol); else DestroyImmediate(lCol); }
+
+            // 4. Left Glove cradling base of right hand
+            GameObject lHand = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            lHand.name = "Left_Glove";
+            lHand.transform.parent = _handsRigRoot;
+            lHand.transform.localPosition = new Vector3(-0.012f, -0.07f, -0.09f);
+            lHand.transform.localEulerAngles = new Vector3(15f, 15f, 0f);
+            lHand.transform.localScale = new Vector3(0.045f, 0.065f, 0.05f);
+            lHand.GetComponent<Renderer>().sharedMaterial = gloveMat;
+            Collider lhCol = lHand.GetComponent<Collider>();
+            if (lhCol != null) { if (Application.isPlaying) Destroy(lhCol); else DestroyImmediate(lhCol); }
         }
 
         private void OnEnable()
@@ -240,9 +334,9 @@ namespace VStrike.Weapons
 
         /// <summary>
         /// Instantiates or equips a 3D gun model inside the viewmodel socket.
-        /// Scales PolyOne centimeter-scaled FBX meshes to Unity meter scale (default 0.01f).
+        /// Preserves real-world meter dimensions from PolyOne prefabs (default 1.0f).
         /// </summary>
-        public GameObject AttachWeaponModel(GameObject weaponPrefab, Vector3 offset = default, Vector3 euler = default, float scale = 0.01f)
+        public GameObject AttachWeaponModel(GameObject weaponPrefab, Vector3 offset = default, Vector3 euler = default, float scale = 1.0f)
         {
             if (_weaponHolder == null) _weaponHolder = transform;
 
@@ -266,7 +360,7 @@ namespace VStrike.Weapons
             instance.name = weaponPrefab.name + "_ViewmodelInstance";
             instance.transform.localPosition = offset;
             instance.transform.localEulerAngles = euler;
-            instance.transform.localScale = Vector3.one * (scale > 0.0001f ? scale : 0.01f);
+            instance.transform.localScale = Vector3.one * (scale > 0.0001f ? scale : 1.0f);
 
             // Strip colliders from viewmodel so they don't block gameplay raycasts
             Collider[] colliders = instance.GetComponentsInChildren<Collider>();

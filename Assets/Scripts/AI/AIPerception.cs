@@ -28,7 +28,7 @@ namespace VStrike.AI
 
         public bool CanSeeTarget(Vector3 targetPosition)
         {
-            Vector3 eyePos = _eyeOrigin.position;
+            Vector3 eyePos = _eyeOrigin != null ? _eyeOrigin.position : transform.position;
             Vector3 directionToTarget = targetPosition - eyePos;
             float distance = directionToTarget.magnitude;
 
@@ -36,7 +36,7 @@ namespace VStrike.AI
             if (distance > _viewDistance) return false;
 
             // 2. FOV Cone Angle check
-            Vector3 forward = _eyeOrigin.forward;
+            Vector3 forward = _eyeOrigin != null ? _eyeOrigin.forward : transform.forward;
             float angle = Vector3.Angle(forward, directionToTarget.normalized);
             if (angle > _fieldOfViewAngle * 0.5f) return false;
 

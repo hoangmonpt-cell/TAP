@@ -73,7 +73,7 @@ namespace VStrike.Weapons
 
             if (_viewmodel != null && _weaponData != null && _weaponData.WeaponPrefab != null)
             {
-                _viewmodel.AttachWeaponModel(_weaponData.WeaponPrefab, scale: 0.01f);
+                _viewmodel.AttachWeaponModel(_weaponData.WeaponPrefab, _weaponData.ViewmodelOffset, _weaponData.ViewmodelEuler, _weaponData.ViewmodelScale);
             }
         }
 
@@ -87,7 +87,7 @@ namespace VStrike.Weapons
 
             if (_viewmodel != null && _weaponData != null && _weaponData.WeaponPrefab != null)
             {
-                _viewmodel.AttachWeaponModel(_weaponData.WeaponPrefab, scale: 0.01f);
+                _viewmodel.AttachWeaponModel(_weaponData.WeaponPrefab, _weaponData.ViewmodelOffset, _weaponData.ViewmodelEuler, _weaponData.ViewmodelScale);
             }
         }
 

@@ -49,10 +49,18 @@ namespace VStrike.Weapons
         [SerializeField] private int _maxReserveAmmo = 75;
         [SerializeField] private float _reloadDuration = 2.2f;
 
+        [Header("Viewmodel Alignment")]
+        [SerializeField] private Vector3 _viewmodelOffset = Vector3.zero;
+        [SerializeField] private Vector3 _viewmodelEuler = Vector3.zero;
+        [SerializeField] private float _viewmodelScale = 1.0f;
+
         public string WeaponName => _weaponName;
         public WeaponCategory Category => _category;
         public int Cost => _cost;
         public GameObject WeaponPrefab => _weaponPrefab;
+        public Vector3 ViewmodelOffset => _viewmodelOffset;
+        public Vector3 ViewmodelEuler => _viewmodelEuler;
+        public float ViewmodelScale => _viewmodelScale;
         public float FireRate => _fireRate;
         public float MaxRange => _maxRange;
         public bool IsAutomatic => _isAutomatic;
@@ -79,7 +87,10 @@ namespace VStrike.Weapons
             float reloadDuration = 2.2f,
             bool isAutomatic = true,
             bool isSilenced = false,
-            GameObject prefab = null)
+            GameObject prefab = null,
+            Vector3 viewmodelOffset = default,
+            Vector3 viewmodelEuler = default,
+            float viewmodelScale = 1.0f)
         {
             _weaponName = weaponName;
             _category = category;
@@ -94,6 +105,9 @@ namespace VStrike.Weapons
             _isAutomatic = isAutomatic;
             _isSilenced = isSilenced;
             _weaponPrefab = prefab;
+            _viewmodelOffset = viewmodelOffset;
+            _viewmodelEuler = viewmodelEuler;
+            _viewmodelScale = viewmodelScale > 0.0001f ? viewmodelScale : 1.0f;
         }
 
         /// <summary>

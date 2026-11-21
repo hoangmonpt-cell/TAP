@@ -28,8 +28,19 @@ namespace VStrike.Combat
             }
         }
 
+        public void Initialize(HitboxType type, Damageable damageable)
+        {
+            _hitboxType = type;
+            _targetDamageable = damageable;
+        }
+
         public void TakeHit(float baseHeadDmg, float baseBodyDmg, float baseLegsDmg, Vector3 hitPoint, Vector3 hitNormal)
         {
+            if (_targetDamageable == null)
+            {
+                _targetDamageable = GetComponentInParent<Damageable>();
+            }
+
             if (_targetDamageable == null) return;
 
             float damage = _hitboxType switch

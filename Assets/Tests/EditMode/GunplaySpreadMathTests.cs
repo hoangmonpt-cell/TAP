@@ -46,6 +46,7 @@ namespace VStrike.Tests
         [Test]
         public void Damageable_ArmorAbsorption_AbsorbsSixtySixPercentDamage()
         {
+            _damageable.EquipArmor(ArmorType.HeavyShield);
             float initialHealth = _damageable.CurrentHealth; // 100
             float initialArmor = _damageable.CurrentArmor;   // 50
             float incomingDamage = 36f; // Standard rifle body damage
@@ -77,6 +78,7 @@ namespace VStrike.Tests
             GameObject hitboxObj = new GameObject("HeadHitbox");
             hitboxObj.transform.SetParent(_targetObject.transform);
             HitboxComponent hitbox = hitboxObj.AddComponent<HitboxComponent>();
+            hitbox.Initialize(HitboxType.Head, _damageable);
 
             // Simulate taking hit through hitbox component
             hitbox.TakeHit(150f, 36f, 28f, Vector3.zero, Vector3.up);

@@ -6,6 +6,7 @@ namespace VStrike.Abilities
     /// <summary>
     /// Represents an active tactical smoke sphere that blocks visual line of sight and raycasts.
     /// </summary>
+    [ExecuteAlways]
     public class SmokeSphere : MonoBehaviour
     {
         [Header("Smoke Parameters")]
@@ -32,9 +33,9 @@ namespace VStrike.Abilities
                 s_activeSmokes.Add(this);
             }
             _elapsedTime = 0f;
-            _currentRadius = 0f;
+            _currentRadius = Application.isPlaying ? 0f : _targetRadius;
             _isDissipating = false;
-            transform.localScale = Vector3.zero;
+            transform.localScale = Application.isPlaying ? Vector3.zero : Vector3.one * (_targetRadius * 2f);
         }
 
         private void OnDisable()
@@ -92,7 +93,8 @@ namespace VStrike.Abilities
                 Vector3 closestPoint = from + normRayDir * clampedProj;
 
                 float distSq = (smoke.transform.position - closestPoint).sqrMagnitude;
-                if (distSq <= smoke.CurrentRadius * smoke.CurrentRadius)
+                float radius = smoke._currentRadius > 0.001f ? smoke._currentRadius : smoke._targetRadius;
+                if (distSq <= radius * radius)
                 {
                     return true;
                 }

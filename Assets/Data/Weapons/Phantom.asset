@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04b5b4fa6fb74ee4bb9b3efe9a65cfab, type: 3}
+  m_Name: Phantom
+  m_EditorClassIdentifier: VStrike.Core::VStrike.Weapons.WeaponData
+  _weaponName: Phantom
+  _category: 3
+  _cost: 2900
+  _weaponPrefab: {fileID: 3852799265655734254, guid: 6c7859e017cea78489d643b95bb38ec3, type: 3}
+  _fireRate: 0.091
+  _maxRange: 100
+  _isAutomatic: 1
+  _isSilenced: 1
+  _damageHead: 156
+  _damageBody: 39
+  _damageLegs: 33
+  _spreadIdle: 0.003
+  _spreadWalk: 0.006
+  _spreadRun: 0.065
+  _spreadAirborne: 0.12
+  _recoilPitchKick: 0.75
+  _recoilYawKickRange: 0.25
+  _magazineCapacity: 30
+  _maxReserveAmmo: 90
+  _reloadDuration: 2.5

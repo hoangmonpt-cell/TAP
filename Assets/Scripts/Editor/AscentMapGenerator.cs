@@ -176,6 +176,19 @@ namespace VStrike.Editor
             s_siteAMat = GetOrCreatePersistentMaterial("Mat_Site_A.mat", new Color(0.85f, 0.35f, 0.32f));
             s_siteBMat = GetOrCreatePersistentMaterial("Mat_Site_B.mat", new Color(0.28f, 0.58f, 0.88f));
             s_coverMat = GetOrCreatePersistentMaterial("Mat_Cover_Crate.mat", new Color(0.72f, 0.58f, 0.42f));
+
+            // Ensure PolyOne weapon material shader is supported in active pipeline
+            Material gunMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/PolyOne/Free Gun/Materials/Props_FreeGun_M.mat");
+            if (gunMat != null)
+            {
+                Shader shader = FindBestShader();
+                if (gunMat.shader == null || !gunMat.shader.isSupported || gunMat.shader.name == "Hidden/InternalErrorShader" ||
+                    (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline == null && gunMat.shader.name.Contains("Universal")))
+                {
+                    gunMat.shader = shader;
+                    EditorUtility.SetDirty(gunMat);
+                }
+            }
         }
 
         private static Material GetOrCreatePersistentMaterial(string fileName, Color color)
@@ -360,8 +373,8 @@ namespace VStrike.Editor
 
             GameObject weaponGo = new GameObject("FPS_Weapon_Viewmodel");
             weaponGo.transform.parent = camGo.transform;
-            weaponGo.transform.localPosition = new Vector3(0.38f, -0.32f, 0.65f);
-            weaponGo.transform.localEulerAngles = new Vector3(-5.0f, -8.0f, 2.0f);
+            weaponGo.transform.localPosition = new Vector3(0.31f, -0.16f, 0.53f);
+            weaponGo.transform.localEulerAngles = new Vector3(-2.0f, -5.0f, 0f);
             WeaponController weapon = weaponGo.AddComponent<WeaponController>();
             FPSWeaponViewmodel viewmodel = weaponGo.AddComponent<FPSWeaponViewmodel>();
 
@@ -380,17 +393,17 @@ namespace VStrike.Editor
 
             weapon.EquipWeaponData(pistolData);
 
-            // Pre-bake 3D gun model directly into scene viewmodel socket with 0.01 scale factor
+            // Pre-bake 3D gun model directly into scene viewmodel socket with calibrated meter scale
             if (pistolData != null && pistolData.WeaponPrefab != null)
             {
-                viewmodel.AttachWeaponModel(pistolData.WeaponPrefab, scale: 0.01f);
+                viewmodel.AttachWeaponModel(pistolData.WeaponPrefab, pistolData.ViewmodelOffset, pistolData.ViewmodelEuler, pistolData.ViewmodelScale);
             }
 
-            SerializedObject pMovSO = new SerializedObject(movement);
-            pMovSO.FindProperty("_characterController").objectReferenceValue = cc;
-            pMovSO.FindProperty("_inputHandler").objectReferenceValue = input;
-            pMovSO.FindProperty("_cameraTransform").objectReferenceValue = camGo.transform;
-            pMovSO.ApplyModifiedProperties();
+            // Pre-bake procedural tactical arms & hands rig into viewmodel
+            viewmodel.BuildProceduralHandsRig();
+
+            // pMovSO doesn't have serialized fields for controller/inputHandler/cameraTransform since PlayerMovement uses GetComponent and parameters
+
 
             // Explicitly link PlayerInputHandler to FPSCamera
             SerializedObject pInpSO = new SerializedObject(input);
@@ -439,6 +452,7 @@ namespace VStrike.Editor
             VisualTreeAsset buyMenuUxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/BuyMenu.uxml");
             if (buyMenuUxml != null) buyMenuDoc.visualTreeAsset = buyMenuUxml;
             if (panelSettings != null) buyMenuDoc.panelSettings = panelSettings;
+            buyMenuDoc.sortingOrder = 100;
 
             BuyMenuController buyMenu = buyMenuGo.AddComponent<BuyMenuController>();
             buyMenu.BindPlayer(economy, weapon, damageable, input, roundManager);
