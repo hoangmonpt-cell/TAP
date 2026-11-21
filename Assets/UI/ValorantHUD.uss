@@ -1,0 +1,508 @@
+/* VALORANT TACTICAL HUD STYLESHEET (1080p Reference) */
+
+:root {
+    --ally-teal: #65D9BD;
+    --enemy-red: #D96A77;
+    --text-white: #F4F5F6;
+    --text-muted: #AAB1BA;
+    --warning-red: #D75160;
+    --panel-bg: rgba(15, 20, 26, 0.78);
+    --panel-border: rgba(255, 255, 255, 0.12);
+    --slot-bg: rgba(22, 28, 36, 0.85);
+    --gold-accent: #E5B852;
+}
+
+.hud-root {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    left: 0;
+    top: 0;
+    justify-content: space-between;
+}
+
+/* ══════════════════════════════════════════════════════════════════ */
+/* 01. MINIMAP (Top-Left) */
+/* ══════════════════════════════════════════════════════════════════ */
+.minimap-container {
+    position: absolute;
+    top: 25px;
+    left: 30px;
+    width: 260px;
+    height: 260px;
+    background-color: var(--panel-bg);
+    border-width: 1px;
+    border-color: var(--panel-border);
+    border-radius: 4px;
+    align-items: center;
+    justify-content: center;
+}
+
+.minimap-radar-circle {
+    width: 240px;
+    height: 240px;
+    border-radius: 120px;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.2);
+    background-color: rgba(10, 14, 18, 0.4);
+    position: relative;
+    align-items: center;
+    justify-content: center;
+}
+
+.minimap-player-dot {
+    width: 12px;
+    height: 12px;
+    background-color: var(--ally-teal);
+    border-radius: 6px;
+    border-width: 2px;
+    border-color: #FFFFFF;
+}
+
+.minimap-location-label {
+    position: absolute;
+    bottom: -22px;
+    left: 0;
+    color: var(--text-muted);
+    font-size: 11px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+}
+
+/* ══════════════════════════════════════════════════════════════════ */
+/* 02. MATCH STATUS (Top-Center) */
+/* ══════════════════════════════════════════════════════════════════ */
+.match-status-container {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    translate: -50% 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    height: 70px;
+}
+
+.team-roster {
+    flex-direction: row;
+    align-items: center;
+}
+
+.roster-slot {
+    width: 36px;
+    height: 36px;
+    margin: 0 4px;
+    background-color: var(--slot-bg);
+    border-radius: 3px;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.15);
+    align-items: center;
+    justify-content: center;
+}
+
+.roster-slot-ally {
+    border-bottom-width: 2px;
+    border-bottom-color: var(--ally-teal);
+}
+
+.roster-slot-enemy {
+    border-bottom-width: 2px;
+    border-bottom-color: var(--enemy-red);
+}
+
+.score-badge {
+    width: 44px;
+    height: 38px;
+    margin: 0 10px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+}
+
+.score-badge-ally {
+    background-color: rgba(101, 217, 189, 0.2);
+    border-width: 1px;
+    border-color: var(--ally-teal);
+}
+
+.score-badge-enemy {
+    background-color: rgba(217, 106, 119, 0.2);
+    border-width: 1px;
+    border-color: var(--enemy-red);
+}
+
+.score-text {
+    font-size: 22px;
+    -unity-font-style: bold;
+    color: var(--text-white);
+}
+
+.center-timer-block {
+    width: 90px;
+    height: 52px;
+    background-color: var(--panel-bg);
+    border-width: 1px;
+    border-color: var(--panel-border);
+    border-radius: 4px;
+    align-items: center;
+    justify-content: center;
+    margin: 0 4px;
+}
+
+.round-timer-text {
+    font-size: 24px;
+    -unity-font-style: bold;
+    color: var(--text-white);
+}
+
+.alive-count-text {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+}
+
+/* ══════════════════════════════════════════════════════════════════ */
+/* 03. KILL FEED (Top-Right) */
+/* ══════════════════════════════════════════════════════════════════ */
+.kill-feed-container {
+    position: absolute;
+    top: 50px;
+    right: 30px;
+    width: 280px;
+    align-items: flex-end;
+}
+
+.kill-feed-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    background-color: rgba(18, 24, 32, 0.7);
+    margin-bottom: 4px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    border-left-width: 3px;
+    border-left-color: var(--ally-teal);
+}
+
+.kill-name-killer {
+    color: var(--ally-teal);
+    font-size: 13px;
+    -unity-font-style: bold;
+    margin-right: 6px;
+}
+
+.kill-weapon-badge {
+    color: var(--text-muted);
+    font-size: 11px;
+    margin: 0 4px;
+}
+
+.kill-name-victim {
+    color: var(--enemy-red);
+    font-size: 13px;
+    -unity-font-style: bold;
+    margin-left: 6px;
+}
+
+/* ══════════════════════════════════════════════════════════════════ */
+/* 04. PLAYER STATUS (Bottom-Left) */
+/* ══════════════════════════════════════════════════════════════════ */
+.player-status-container {
+    position: absolute;
+    bottom: 25px;
+    left: 40px;
+    flex-direction: row;
+    align-items: flex-end;
+}
+
+.agent-portrait-box {
+    width: 82px;
+    height: 82px;
+    background-color: var(--slot-bg);
+    border-width: 2px;
+    border-color: var(--ally-teal);
+    border-radius: 4px;
+    margin-right: 14px;
+    overflow: hidden;
+}
+
+.agent-portrait-image {
+    width: 100%;
+    height: 100%;
+}
+
+.vitals-column {
+    justify-content: flex-end;
+}
+
+.status-effect-badge {
+    align-self: flex-start;
+    background-color: var(--warning-red);
+    padding: 2px 8px;
+    border-radius: 2px;
+    margin-bottom: 4px;
+}
+
+.status-effect-text {
+    font-size: 10px;
+    -unity-font-style: bold;
+    color: #FFFFFF;
+    letter-spacing: 1px;
+}
+
+.health-row {
+    flex-direction: row;
+    align-items: baseline;
+}
+
+.health-value-text {
+    font-size: 48px;
+    -unity-font-style: bold;
+    color: var(--text-white);
+    margin-right: 12px;
+}
+
+.health-bar-container {
+    width: 160px;
+    height: 8px;
+    background-color: rgba(255, 255, 255, 0.15);
+    border-radius: 1px;
+    align-self: center;
+    overflow: hidden;
+}
+
+.health-bar-fill {
+    width: 100%;
+    height: 100%;
+    background-color: var(--text-white);
+}
+
+.armor-row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 2px;
+}
+
+.armor-value-text {
+    font-size: 20px;
+    -unity-font-style: bold;
+    color: var(--ally-teal);
+    margin-right: 8px;
+}
+
+.armor-bar-container {
+    width: 160px;
+    height: 4px;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 1px;
+    overflow: hidden;
+}
+
+.armor-bar-fill {
+    width: 100%;
+    height: 100%;
+    background-color: var(--ally-teal);
+}
+
+.credits-row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 6px;
+}
+
+.credits-icon {
+    font-size: 14px;
+    color: var(--gold-accent);
+    margin-right: 4px;
+}
+
+.credits-value-text {
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: var(--text-white);
+}
+
+/* ══════════════════════════════════════════════════════════════════ */
+/* 05. ABILITY BAR (Bottom-Center) */
+/* ══════════════════════════════════════════════════════════════════ */
+.ability-bar-container {
+    position: absolute;
+    bottom: 25px;
+    left: 50%;
+    translate: -50% 0;
+    flex-direction: row;
+    align-items: center;
+}
+
+.ability-slot {
+    width: 56px;
+    height: 56px;
+    background-color: var(--slot-bg);
+    border-width: 1px;
+    border-color: var(--panel-border);
+    border-radius: 3px;
+    margin: 0 6px;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.ability-slot-ultimate {
+    width: 62px;
+    height: 62px;
+    border-width: 2px;
+    border-color: var(--ally-teal);
+    background-color: rgba(26, 42, 48, 0.85);
+    rotate: 45deg;
+}
+
+.ability-slot-ultimate-content {
+    rotate: -45deg;
+    align-items: center;
+    justify-content: center;
+}
+
+.ability-icon-symbol {
+    font-size: 20px;
+    color: var(--ally-teal);
+}
+
+.ability-key-label {
+    position: absolute;
+    bottom: -18px;
+    color: var(--text-muted);
+    font-size: 12px;
+    -unity-font-style: bold;
+}
+
+.ability-charges-dots {
+    position: absolute;
+    top: 4px;
+    flex-direction: row;
+}
+
+.charge-dot {
+    width: 6px;
+    height: 2px;
+    background-color: var(--ally-teal);
+    margin: 0 1px;
+}
+
+/* ══════════════════════════════════════════════════════════════════ */
+/* 06. WEAPON & COMBAT HUD (Bottom-Right) */
+/* ══════════════════════════════════════════════════════════════════ */
+.weapon-status-container {
+    position: absolute;
+    bottom: 25px;
+    right: 40px;
+    align-items: flex-end;
+}
+
+.weapon-title-text {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    margin-bottom: 2px;
+}
+
+.ammo-counter-row {
+    flex-direction: row;
+    align-items: baseline;
+}
+
+.ammo-current-text {
+    font-size: 48px;
+    -unity-font-style: bold;
+    color: var(--text-white);
+}
+
+.ammo-separator-text {
+    font-size: 24px;
+    color: var(--text-muted);
+    margin: 0 6px;
+}
+
+.ammo-reserve-text {
+    font-size: 24px;
+    color: var(--text-muted);
+}
+
+.ultimate-points-row {
+    flex-direction: row;
+    margin-top: 6px;
+}
+
+.ult-point-gem {
+    width: 8px;
+    height: 8px;
+    rotate: 45deg;
+    background-color: var(--ally-teal);
+    margin-left: 4px;
+}
+
+.ult-point-gem-empty {
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+/* ══════════════════════════════════════════════════════════════════ */
+/* 07. CROSSHAIR & COMBAT FEEDBACK (Center) */
+/* ══════════════════════════════════════════════════════════════════ */
+.center-combat-container {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    width: 200px;
+    height: 200px;
+    align-items: center;
+    justify-content: center;
+}
+
+.damage-arc-indicator {
+    position: absolute;
+    width: 140px;
+    height: 40px;
+    top: 30px;
+    border-top-width: 6px;
+    border-top-color: var(--warning-red);
+    border-radius: 70px 70px 0 0;
+    opacity: 0.85;
+}
+
+.crosshair-cross-root {
+    width: 32px;
+    height: 32px;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+}
+
+.crosshair-bar {
+    position: absolute;
+    background-color: var(--ally-teal);
+}
+
+.crosshair-top {
+    width: 2px;
+    height: 8px;
+    top: 0;
+}
+
+.crosshair-bot {
+    width: 2px;
+    height: 8px;
+    bottom: 0;
+}
+
+.crosshair-left {
+    height: 2px;
+    width: 8px;
+    left: 0;
+}
+
+.crosshair-right {
+    height: 2px;
+    width: 8px;
+    right: 0;
+}

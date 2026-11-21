@@ -1,0 +1,176 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/ValorantHUD.uss?fileID=7433441132597870092&amp;guid=00000000000000000000000000000000&amp;type=3#ValorantHUD" />
+    
+    <ui:VisualElement name="ExistingHUDRoot" class="hud-root">
+        
+        <!-- ══════════════════════════════════════════════════════════════ -->
+        <!-- 01. MINIMAP (Top-Left) -->
+        <!-- ══════════════════════════════════════════════════════════════ -->
+        <ui:VisualElement name="MinimapContainer" class="minimap-container">
+            <ui:VisualElement name="RadarCircle" class="minimap-radar-circle">
+                <ui:VisualElement name="PlayerDot" class="minimap-player-dot" />
+            </ui:VisualElement>
+            <ui:Label text="Defender's Spawn" name="LocationLabel" class="minimap-location-label" />
+        </ui:VisualElement>
+
+        <!-- ══════════════════════════════════════════════════════════════ -->
+        <!-- 02. MATCH STATUS (Top-Center) -->
+        <!-- ══════════════════════════════════════════════════════════════ -->
+        <ui:VisualElement name="MatchStatusContainer" class="match-status-container">
+            <!-- Ally Team 5 slots -->
+            <ui:VisualElement name="AllyRoster" class="team-roster">
+                <ui:VisualElement class="roster-slot roster-slot-ally" />
+                <ui:VisualElement class="roster-slot roster-slot-ally" />
+                <ui:VisualElement class="roster-slot roster-slot-ally" />
+                <ui:VisualElement class="roster-slot roster-slot-ally" />
+                <ui:VisualElement class="roster-slot roster-slot-ally" />
+            </ui:VisualElement>
+
+            <!-- Score Left -->
+            <ui:VisualElement name="ScoreLeftBadge" class="score-badge score-badge-ally">
+                <ui:Label text="10" name="ScoreLeftText" class="score-text" />
+            </ui:VisualElement>
+
+            <!-- Center Timer Block -->
+            <ui:VisualElement name="CenterTimerBlock" class="center-timer-block">
+                <ui:Label text="2 vs 3" name="AliveCountText" class="alive-count-text" />
+                <ui:Label text="0:45" name="RoundTimerText" class="round-timer-text" />
+            </ui:VisualElement>
+
+            <!-- Score Right -->
+            <ui:VisualElement name="ScoreRightBadge" class="score-badge score-badge-enemy">
+                <ui:Label text="10" name="ScoreRightText" class="score-text" />
+            </ui:VisualElement>
+
+            <!-- Enemy Team 5 slots -->
+            <ui:VisualElement name="EnemyRoster" class="team-roster">
+                <ui:VisualElement class="roster-slot roster-slot-enemy" />
+                <ui:VisualElement class="roster-slot roster-slot-enemy" />
+                <ui:VisualElement class="roster-slot roster-slot-enemy" />
+                <ui:VisualElement class="roster-slot roster-slot-enemy" />
+                <ui:VisualElement class="roster-slot roster-slot-enemy" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ══════════════════════════════════════════════════════════════ -->
+        <!-- 03. KILL FEED (Top-Right) -->
+        <!-- ══════════════════════════════════════════════════════════════ -->
+        <ui:VisualElement name="KillFeedContainer" class="kill-feed-container">
+            <ui:VisualElement class="kill-feed-row">
+                <ui:Label text="Phoenix" class="kill-name-killer" />
+                <ui:Label text="︻╦╤─" class="kill-weapon-badge" />
+                <ui:Label text="Raze" class="kill-name-victim" />
+            </ui:VisualElement>
+            <ui:VisualElement class="kill-feed-row">
+                <ui:Label text="Raze" class="kill-name-killer" />
+                <ui:Label text="💣" class="kill-weapon-badge" />
+                <ui:Label text="Phoenix" class="kill-name-victim" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ══════════════════════════════════════════════════════════════ -->
+        <!-- 07. CROSSHAIR & DAMAGE FEEDBACK (Center) -->
+        <!-- ══════════════════════════════════════════════════════════════ -->
+        <ui:VisualElement name="CenterHUD" class="center-combat-container">
+            <ui:VisualElement name="DamageArc" class="damage-arc-indicator" />
+            <ui:VisualElement name="CrosshairRoot" class="crosshair-cross-root">
+                <ui:VisualElement class="crosshair-bar crosshair-top" />
+                <ui:VisualElement class="crosshair-bar crosshair-bot" />
+                <ui:VisualElement class="crosshair-bar crosshair-left" />
+                <ui:VisualElement class="crosshair-bar crosshair-right" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ══════════════════════════════════════════════════════════════ -->
+        <!-- 04. PLAYER STATUS (Bottom-Left) -->
+        <!-- ══════════════════════════════════════════════════════════════ -->
+        <ui:VisualElement name="PlayerStatusContainer" class="player-status-container">
+            <ui:VisualElement name="AgentPortraitBox" class="agent-portrait-box">
+                <ui:Image name="AgentPortraitImage" class="agent-portrait-image" />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="vitals-column">
+                <ui:VisualElement name="StatusBadge" class="status-effect-badge">
+                    <ui:Label text="SLOWED" class="status-effect-text" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="health-row">
+                    <ui:Label text="100" name="HealthValueText" class="health-value-text" />
+                    <ui:VisualElement class="health-bar-container">
+                        <ui:VisualElement name="HealthBarFill" class="health-bar-fill" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="armor-row">
+                    <ui:Label text="50" name="ArmorValueText" class="armor-value-text" />
+                    <ui:VisualElement class="armor-bar-container">
+                        <ui:VisualElement name="ArmorBarFill" class="armor-bar-fill" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="credits-row">
+                    <ui:Label text="¤" class="credits-icon" />
+                    <ui:Label text="800" name="CreditsValueText" class="credits-value-text" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ══════════════════════════════════════════════════════════════ -->
+        <!-- 05. ABILITY BAR (Bottom-Center) -->
+        <!-- ══════════════════════════════════════════════════════════════ -->
+        <ui:VisualElement name="AbilityBarContainer" class="ability-bar-container">
+            <!-- [C] Cloudburst -->
+            <ui:VisualElement class="ability-slot">
+                <ui:Label text="☁" class="ability-icon-symbol" />
+                <ui:Label text="C" class="ability-key-label" />
+                <ui:VisualElement class="ability-charges-dots">
+                    <ui:VisualElement class="charge-dot" />
+                    <ui:VisualElement class="charge-dot" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- [Q] Updraft -->
+            <ui:VisualElement class="ability-slot">
+                <ui:Label text="↑" class="ability-icon-symbol" />
+                <ui:Label text="Q" class="ability-key-label" />
+            </ui:VisualElement>
+
+            <!-- [E] Dash (Tailwind) -->
+            <ui:VisualElement class="ability-slot">
+                <ui:Label text="💨" class="ability-icon-symbol" />
+                <ui:Label text="E" class="ability-key-label" />
+            </ui:VisualElement>
+
+            <!-- [X] Ultimate (Blade Storm) -->
+            <ui:VisualElement class="ability-slot ability-slot-ultimate">
+                <ui:VisualElement class="ability-slot-ultimate-content">
+                    <ui:Label text="⚔" class="ability-icon-symbol" />
+                </ui:VisualElement>
+                <ui:Label text="X" class="ability-key-label" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ══════════════════════════════════════════════════════════════ -->
+        <!-- 06. WEAPON & COMBAT HUD (Bottom-Right) -->
+        <!-- ══════════════════════════════════════════════════════════════ -->
+        <ui:VisualElement name="WeaponStatusContainer" class="weapon-status-container">
+            <ui:Label text="VANDAL" name="WeaponTitleText" class="weapon-title-text" />
+            
+            <ui:VisualElement class="ammo-counter-row">
+                <ui:Label text="25" name="AmmoCurrentText" class="ammo-current-text" />
+                <ui:Label text="/" class="ammo-separator-text" />
+                <ui:Label text="75" name="AmmoReserveText" class="ammo-reserve-text" />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="ultimate-points-row">
+                <ui:VisualElement class="ult-point-gem" />
+                <ui:VisualElement class="ult-point-gem" />
+                <ui:VisualElement class="ult-point-gem" />
+                <ui:VisualElement class="ult-point-gem" />
+                <ui:VisualElement class="ult-point-gem ult-point-gem-empty" />
+                <ui:VisualElement class="ult-point-gem ult-point-gem-empty" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+    </ui:VisualElement>
+</ui:UXML>
