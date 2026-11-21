@@ -1,5 +1,5 @@
 #if UNITY_EDITOR
-using System.Collections.Generic;
+using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -18,18 +18,15 @@ namespace VStrike.Editor
 {
     /// <summary>
     /// Procedurally builds the iconic 3-lane tactical map 'Ascent' (Valorant style) entirely from C# code.
-    /// Lanes:
-    /// - Attacker Side Spawn (South, Z = -50)
-    /// - Defender Side Spawn (North, Z = +50)
-    /// - Lane 1 (East): A Lobby -> A Main -> A Site (with A Alley & A Elbow)
-    /// - Lane 2 (Center): Mid Bottom -> Mid Tiles / Mid Courtyard -> Mid Top -> A Link / B Market
-    /// - Lane 3 (West): B Lobby -> B Main -> B Site (with B Boba & Pillar)
+    /// Uses persistent serializable materials compatible with both URP and Built-in Render Pipeline
+    /// to permanently prevent magenta / pink missing-shader issues.
     /// </summary>
     public static class AscentMapGenerator
     {
         private const string SCENE_PATH = "Assets/Scenes/AscentTacticalMap.unity";
+        private const string MAT_DIR = "Assets/Materials/Ascent";
         private const float WALL_HEIGHT = 4.5f;
-        private const float WALL_THICKNESS = 1.0f;
+        private const float WALL_THICKNESS = 1.2f;
 
         private static Material s_floorMat;
         private static Material s_wallMat;
@@ -42,46 +39,46 @@ namespace VStrike.Editor
         {
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            InitializeMaterials();
+            EnsureMaterialsExist();
 
             GameObject mapRoot = new GameObject("Ascent_Map_Root");
 
-            // 1. Directional Sun Light & Sky Ambiance
+            // 1. Directional Sun Light & Clear Lighting
             GameObject sunGo = new GameObject("Sun_DirectionalLight");
             sunGo.transform.parent = mapRoot.transform;
             Light sunLight = sunGo.AddComponent<Light>();
             sunLight.type = LightType.Directional;
-            sunLight.color = new Color(1f, 0.97f, 0.92f);
+            sunLight.color = new Color(1f, 0.98f, 0.92f);
             sunLight.intensity = 1.35f;
             sunLight.shadows = LightShadows.Soft;
-            sunGo.transform.rotation = Quaternion.Euler(52f, -38f, 0f);
+            sunGo.transform.rotation = Quaternion.Euler(50f, -35f, 0f);
 
-            // 2. Base Mega Ground
-            CreateFloor(mapRoot.transform, "Main_Ground_Bed", new Vector3(0f, -0.1f, 0f), new Vector3(120f, 0.2f, 120f), s_floorMat);
+            // 2. Base Ground
+            CreateFloor(mapRoot.transform, "Main_Ground_Bed", new Vector3(0f, -0.1f, 0f), new Vector3(100f, 0.2f, 115f), s_floorMat);
 
-            // 3. Build Outer Boundary Walls (100x110m)
+            // 3. Build Outer Boundary Walls (100x115m)
             BuildOuterPerimeter(mapRoot.transform);
 
             // 4. Build Attacker & Defender Spawns
             BuildSpawns(mapRoot.transform);
 
-            // 5. Build Lane 1: A Side (A Lobby, A Main, A Site, A Alley, A Elbow, A Link)
-            BuildASide(mapRoot.transform, out Transform siteATarget);
+            // 5. Build Lane 1: A Side
+            BuildASide(mapRoot.transform);
 
-            // 6. Build Lane 2: Mid (Mid Bottom, Mid Tiles, Mid Courtyard, Mid Top)
+            // 6. Build Lane 2: Mid
             BuildMid(mapRoot.transform);
 
-            // 7. Build Lane 3: B Side (B Lobby, B Main, B Site, B Boba, B Market)
-            BuildBSide(mapRoot.transform, out Transform siteBTarget);
+            // 7. Build Lane 3: B Side
+            BuildBSide(mapRoot.transform);
 
-            // 8. Place Spike Plant Zones & Spike
+            // 8. Place Spike Plant Zones (A & B)
             GameObject siteAZone = new GameObject("Zone_Site_A");
             siteAZone.transform.parent = mapRoot.transform;
             siteAZone.transform.position = new Vector3(25f, 0f, 20f);
             PlantZone pzA = siteAZone.AddComponent<PlantZone>();
             BoxCollider bcolA = siteAZone.AddComponent<BoxCollider>();
             bcolA.isTrigger = true;
-            bcolA.size = new Vector3(14f, 4f, 14f);
+            bcolA.size = new Vector3(16f, 4f, 16f);
 
             GameObject siteBZone = new GameObject("Zone_Site_B");
             siteBZone.transform.parent = mapRoot.transform;
@@ -89,9 +86,9 @@ namespace VStrike.Editor
             PlantZone pzB = siteBZone.AddComponent<PlantZone>();
             BoxCollider bcolB = siteBZone.AddComponent<BoxCollider>();
             bcolB.isTrigger = true;
-            bcolB.size = new Vector3(14f, 4f, 14f);
+            bcolB.size = new Vector3(16f, 4f, 16f);
 
-            // 9. Spike Device in B Site
+            // 9. Spike Device at Site B
             GameObject spikeGo = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             spikeGo.name = "Spike_Device";
             spikeGo.transform.parent = mapRoot.transform;
@@ -105,14 +102,14 @@ namespace VStrike.Editor
             roundMgrGo.transform.parent = mapRoot.transform;
             RoundManager roundManager = roundMgrGo.AddComponent<RoundManager>();
 
-            // 11. Spawn Player in Attacker Spawn (Looking North toward Mid & Sites)
+            // 11. Player Setup (Attacker Spawn South, looking North)
             GameObject player = CreatePlayerRig();
             player.transform.position = new Vector3(0f, 1f, -42f);
             player.transform.rotation = Quaternion.identity;
 
-            // 12. Spawn 3 Bot Defenders at Tactical Chokepoints
+            // 12. 3 Defender AI Bots holding Chokepoints
             CreateAIBot("Bot_A_Site_Anchor", new Vector3(25f, 1f, 24f), Team.Defenders, BotRole.Sentinel);
-            CreateAIBot("Bot_Mid_Sniper", new Vector3(0f, 1f, 32f), Team.Defenders, BotRole.Duelist);
+            CreateAIBot("Bot_Mid_Sniper", new Vector3(0f, 1f, 28f), Team.Defenders, BotRole.Duelist);
             CreateAIBot("Bot_B_Site_Defender", new Vector3(-25f, 1f, 25f), Team.Defenders, BotRole.Controller);
 
             // Save Scene
@@ -128,21 +125,81 @@ namespace VStrike.Editor
             Debug.Log($"<color=green>[V-Strike]</color> Successfully built full Ascent Tactical Map at: {SCENE_PATH}");
         }
 
-        private static void InitializeMaterials()
+        private static void EnsureMaterialsExist()
         {
-            Shader standardShader = Shader.Find("Universal Render Pipeline/Lit");
-            if (standardShader == null) standardShader = Shader.Find("Standard");
+            if (!AssetDatabase.IsValidFolder("Assets/Materials"))
+            {
+                AssetDatabase.CreateFolder("Assets", "Materials");
+            }
+            if (!AssetDatabase.IsValidFolder(MAT_DIR))
+            {
+                AssetDatabase.CreateFolder("Assets/Materials", "Ascent");
+            }
 
-            s_floorMat = new Material(standardShader) { name = "Mat_Ascent_Floor", color = new Color(0.35f, 0.37f, 0.40f) };
-            s_wallMat = new Material(standardShader) { name = "Mat_Ascent_Wall", color = new Color(0.22f, 0.24f, 0.27f) };
-            s_siteAMat = new Material(standardShader) { name = "Mat_Site_A", color = new Color(0.85f, 0.35f, 0.30f) };
-            s_siteBMat = new Material(standardShader) { name = "Mat_Site_B", color = new Color(0.25f, 0.55f, 0.85f) };
-            s_coverMat = new Material(standardShader) { name = "Mat_Cover_Crate", color = new Color(0.68f, 0.55f, 0.38f) };
+            s_floorMat = GetOrCreatePersistentMaterial("Mat_Ascent_Floor.mat", new Color(0.38f, 0.40f, 0.44f));
+            s_wallMat = GetOrCreatePersistentMaterial("Mat_Ascent_Wall.mat", new Color(0.24f, 0.26f, 0.30f));
+            s_siteAMat = GetOrCreatePersistentMaterial("Mat_Site_A.mat", new Color(0.85f, 0.35f, 0.32f));
+            s_siteBMat = GetOrCreatePersistentMaterial("Mat_Site_B.mat", new Color(0.28f, 0.58f, 0.88f));
+            s_coverMat = GetOrCreatePersistentMaterial("Mat_Cover_Crate.mat", new Color(0.72f, 0.58f, 0.42f));
+        }
+
+        private static Material GetOrCreatePersistentMaterial(string fileName, Color color)
+        {
+            string path = $"{MAT_DIR}/{fileName}";
+            Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+
+            Shader shader = FindBestShader();
+
+            if (mat == null)
+            {
+                mat = new Material(shader) { name = Path.GetFileNameWithoutExtension(fileName) };
+                SetMaterialColor(mat, color);
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            else
+            {
+                // Re-verify shader isn't pink / missing
+                if (mat.shader == null || mat.shader.name == "Hidden/InternalErrorShader" || !mat.shader.isSupported)
+                {
+                    mat.shader = shader;
+                }
+                SetMaterialColor(mat, color);
+                EditorUtility.SetDirty(mat);
+            }
+
+            return mat;
+        }
+
+        private static Shader FindBestShader()
+        {
+            Shader shader = null;
+
+            // Check if URP is active
+            if (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline != null)
+            {
+                shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader == null) shader = Shader.Find("Universal Render Pipeline/Simple Lit");
+            }
+
+            // Built-in Render Pipeline fallbacks
+            if (shader == null) shader = Shader.Find("Standard");
+            if (shader == null) shader = Shader.Find("Mobile/Diffuse");
+            if (shader == null) shader = Shader.Find("Unlit/Color");
+            if (shader == null) shader = Shader.Find("Diffuse");
+
+            return shader;
+        }
+
+        private static void SetMaterialColor(Material mat, Color color)
+        {
+            if (mat == null) return;
+            mat.color = color;
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", color);
+            if (mat.HasProperty("_Color")) mat.SetColor("_Color", color);
         }
 
         private static void BuildOuterPerimeter(Transform root)
         {
-            // North, South, East, West Map Boundaries
             CreateWall(root, "Bound_North", new Vector3(0f, WALL_HEIGHT * 0.5f, 55f), new Vector3(90f, WALL_HEIGHT, WALL_THICKNESS));
             CreateWall(root, "Bound_South", new Vector3(0f, WALL_HEIGHT * 0.5f, -55f), new Vector3(90f, WALL_HEIGHT, WALL_THICKNESS));
             CreateWall(root, "Bound_East", new Vector3(45f, WALL_HEIGHT * 0.5f, 0f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 110f));
@@ -151,38 +208,37 @@ namespace VStrike.Editor
 
         private static void BuildSpawns(Transform root)
         {
-            // Attacker Spawn Courtyard (South: X: [-20, 20], Z: [-52, -35])
-            CreateWall(root, "AtkSpawn_Wall_L", new Vector3(-20f, WALL_HEIGHT * 0.5f, -44f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 18f));
-            CreateWall(root, "AtkSpawn_Wall_R", new Vector3(20f, WALL_HEIGHT * 0.5f, -44f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 18f));
+            // Attacker Spawn (South)
+            CreateWall(root, "AtkSpawn_Wall_L", new Vector3(-18f, WALL_HEIGHT * 0.5f, -44f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 20f));
+            CreateWall(root, "AtkSpawn_Wall_R", new Vector3(18f, WALL_HEIGHT * 0.5f, -44f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 20f));
 
-            // Defender Spawn (North: X: [-22, 22], Z: [38, 54])
-            CreateWall(root, "DefSpawn_Wall_Back", new Vector3(0f, WALL_HEIGHT * 0.5f, 40f), new Vector3(30f, WALL_HEIGHT, 2f));
-            CreateCoverBox(root, "DefSpawn_Center_Block", new Vector3(0f, 1.5f, 46f), new Vector3(6f, 3f, 4f));
+            // Defender Spawn (North)
+            CreateWall(root, "DefSpawn_Wall_Back", new Vector3(0f, WALL_HEIGHT * 0.5f, 42f), new Vector3(32f, WALL_HEIGHT, 2f));
+            CreateCoverBox(root, "DefSpawn_Center_Block", new Vector3(0f, 1.5f, 48f), new Vector3(6f, 3f, 4f));
         }
 
-        private static void BuildASide(Transform root, out Transform siteTarget)
+        private static void BuildASide(Transform root)
         {
             GameObject aGroup = new GameObject("A_Side_Lane");
             aGroup.transform.parent = root;
 
-            // 1. A Lobby & A Main Corridor (X = 22 to 36, Z = -35 to 5)
-            CreateWall(aGroup.transform, "A_Main_Outer_Wall", new Vector3(38f, WALL_HEIGHT * 0.5f, -10f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 40f));
-            CreateWall(aGroup.transform, "A_Main_Inner_Wall", new Vector3(22f, WALL_HEIGHT * 0.5f, -10f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 30f));
+            // 1. A Lobby & A Main Corridor
+            CreateWall(aGroup.transform, "A_Main_Outer_Wall", new Vector3(38f, WALL_HEIGHT * 0.5f, -10f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 42f));
+            CreateWall(aGroup.transform, "A_Main_Inner_Wall", new Vector3(22f, WALL_HEIGHT * 0.5f, -10f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 32f));
 
-            // 2. A Site Courtyard Floor (X = 18 to 36, Z = 10 to 32)
-            GameObject aSiteFloor = CreateFloor(aGroup.transform, "A_Site_Floor", new Vector3(26f, 0f, 20f), new Vector3(18f, 0.1f, 20f), s_siteAMat);
-            siteTarget = aSiteFloor.transform;
+            // 2. A Site Floor
+            CreateFloor(aGroup.transform, "A_Site_Floor", new Vector3(26f, 0.01f, 20f), new Vector3(18f, 0.1f, 20f), s_siteAMat);
 
-            // 3. A Site Generator & Double Radianite Crates
+            // 3. A Generator & Radianite Boxes
             CreateCoverBox(aGroup.transform, "A_Generator", new Vector3(20f, 1.8f, 24f), new Vector3(4.5f, 3.6f, 3f));
             CreateCoverBox(aGroup.transform, "A_Radianite_Box_1", new Vector3(28f, 1.25f, 16f), new Vector3(2.5f, 2.5f, 2.5f));
             CreateCoverBox(aGroup.transform, "A_Radianite_Box_2", new Vector3(28f, 2.75f, 16f), new Vector3(2.2f, 1.5f, 2.2f));
 
-            // 4. A Elbow (Góc khuỷu tay bảo vệ) & A Alley
-            CreateWall(aGroup.transform, "A_Elbow_Wall", new Vector3(36f, WALL_HEIGHT * 0.5f, 24f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 12f));
-            CreateWall(aGroup.transform, "A_Alley_Wall", new Vector3(26f, WALL_HEIGHT * 0.5f, 32f), new Vector3(16f, WALL_HEIGHT, WALL_THICKNESS));
+            // 4. A Elbow & Alley Walls
+            CreateWall(aGroup.transform, "A_Elbow_Wall", new Vector3(36f, WALL_HEIGHT * 0.5f, 24f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 14f));
+            CreateWall(aGroup.transform, "A_Alley_Wall", new Vector3(26f, WALL_HEIGHT * 0.5f, 32f), new Vector3(18f, WALL_HEIGHT, WALL_THICKNESS));
 
-            // 5. A Link (Nối Mid sang A Site)
+            // 5. A Link Corridor to Mid
             CreateWall(aGroup.transform, "A_Link_Top_Wall", new Vector3(14f, WALL_HEIGHT * 0.5f, 22f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 14f));
             CreateWall(aGroup.transform, "A_Link_Bot_Wall", new Vector3(14f, WALL_HEIGHT * 0.5f, 8f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 10f));
         }
@@ -192,43 +248,42 @@ namespace VStrike.Editor
             GameObject midGroup = new GameObject("Mid_Lane");
             midGroup.transform.parent = root;
 
-            // 1. Mid Bottom (Z = -30 to -10)
+            // 1. Mid Bottom
             CreateCoverBox(midGroup.transform, "Mid_Bottom_Box", new Vector3(0f, 1.25f, -22f), new Vector3(3.5f, 2.5f, 2.5f));
             CreateWall(midGroup.transform, "Mid_Bottom_Divider", new Vector3(-8f, WALL_HEIGHT * 0.5f, -22f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 14f));
 
-            // 2. Mid Tiles (Khu gạch nối Mid sang B Market)
+            // 2. Mid Tiles
             CreateWall(midGroup.transform, "Mid_Tiles_Wall", new Vector3(-6f, WALL_HEIGHT * 0.5f, -8f), new Vector3(12f, WALL_HEIGHT, WALL_THICKNESS));
 
-            // 3. Mid Courtyard (Sân trung tâm rộng lớn, đấu súng ngắm)
+            // 3. Mid Courtyard Center Box
             CreateCoverBox(midGroup.transform, "Mid_Courtyard_Pizza_Box", new Vector3(3f, 1.25f, 4f), new Vector3(3f, 2.5f, 3f));
 
-            // 4. Mid Top (Tháp Mid trên kết nối Defender Spawn)
+            // 4. Mid Top Ledge
             CreateWall(midGroup.transform, "Mid_Top_Ledge", new Vector3(0f, WALL_HEIGHT * 0.5f, 20f), new Vector3(12f, WALL_HEIGHT, 2f));
             CreateCoverBox(midGroup.transform, "Mid_Catwalk_Crate", new Vector3(8f, 1.25f, 14f), new Vector3(2.5f, 2.5f, 2.5f));
         }
 
-        private static void BuildBSide(Transform root, out Transform siteTarget)
+        private static void BuildBSide(Transform root)
         {
             GameObject bGroup = new GameObject("B_Side_Lane");
             bGroup.transform.parent = root;
 
-            // 1. B Lobby & B Main (X = -22 to -38, Z = -35 to 5)
-            CreateWall(bGroup.transform, "B_Main_Outer_Wall", new Vector3(-38f, WALL_HEIGHT * 0.5f, -10f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 40f));
-            CreateWall(bGroup.transform, "B_Main_Inner_Wall", new Vector3(-22f, WALL_HEIGHT * 0.5f, -10f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 30f));
+            // 1. B Lobby & B Main Corridor
+            CreateWall(bGroup.transform, "B_Main_Outer_Wall", new Vector3(-38f, WALL_HEIGHT * 0.5f, -10f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 42f));
+            CreateWall(bGroup.transform, "B_Main_Inner_Wall", new Vector3(-22f, WALL_HEIGHT * 0.5f, -10f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 32f));
 
-            // 2. B Site Courtyard Floor (X = -18 to -36, Z = 10 to 32)
-            GameObject bSiteFloor = CreateFloor(bGroup.transform, "B_Site_Floor", new Vector3(-26f, 0f, 20f), new Vector3(18f, 0.1f, 20f), s_siteBMat);
-            siteTarget = bSiteFloor.transform;
+            // 2. B Site Floor
+            CreateFloor(bGroup.transform, "B_Site_Floor", new Vector3(-26f, 0.01f, 20f), new Vector3(18f, 0.1f, 20f), s_siteBMat);
 
-            // 3. Central Shed / B Site Pillar (Cột trụ vuông trung tâm đặc trưng của Ascent B Site)
+            // 3. Iconic B Site Central Pillar / Shed
             GameObject bPillar = CreateCoverBox(bGroup.transform, "B_Center_Pillar_Shed", new Vector3(-26f, 2.25f, 20f), new Vector3(6f, 4.5f, 6f));
             if (s_wallMat != null) bPillar.GetComponent<Renderer>().sharedMaterial = s_wallMat;
 
-            // 4. B Boba (Cửa thông hậu) & B Market
-            CreateWall(bGroup.transform, "B_Boba_Back_Wall", new Vector3(-26f, WALL_HEIGHT * 0.5f, 32f), new Vector3(16f, WALL_HEIGHT, WALL_THICKNESS));
+            // 4. B Boba & B Market
+            CreateWall(bGroup.transform, "B_Boba_Back_Wall", new Vector3(-26f, WALL_HEIGHT * 0.5f, 32f), new Vector3(18f, WALL_HEIGHT, WALL_THICKNESS));
             CreateWall(bGroup.transform, "B_Market_Wall_Divider", new Vector3(-14f, WALL_HEIGHT * 0.5f, 12f), new Vector3(WALL_THICKNESS, WALL_HEIGHT, 20f));
 
-            // 5. B Site Back Crates & Lane Defenses
+            // 5. B Crates & Cover
             CreateCoverBox(bGroup.transform, "B_Back_Crate_1", new Vector3(-33f, 1.25f, 26f), new Vector3(2.5f, 2.5f, 2.5f));
             CreateCoverBox(bGroup.transform, "B_Market_Cover_Box", new Vector3(-16f, 1.25f, 6f), new Vector3(3f, 2.5f, 2f));
         }
