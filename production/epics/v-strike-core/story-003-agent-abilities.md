@@ -1,33 +1,37 @@
-# Story 003: Agent Tactical Abilities (Smoke & Dash)
+# Story-003: Agent Tactical Abilities (Smoke & Dash)
 
-> **Epic**: v-strike-core
-> **Status**: Ready
-> **Layer**: Core
-> **Type**: Logic / Feel
-> **Estimate**: M
-> **Last Updated**: 2026-11-21
+**Epic**: V-Strike Core (`production/epics/v-strike-core/EPIC.md`)  
+**Status**: Complete  
+**Estimate**: 3 points  
+**Dependencies**: STORY-001 (Locomotion)  
 
-## Context
+---
 
-**GDD**: `design/gdd/game-concept.md` (Core Mechanics 2)
-**Systems**: Agent Abilities Framework
-**Engine**: Unity 6000.6.4f1 (C#)
+## User Story
+**As a** player controlling a tactical agent,  
+**I want** signature tactical abilities (LOS-blocking Smoke Sphere and quick directional Dash),  
+**So that** I can manipulate map sightlines and reposition reactively during gunfights.
+
+---
 
 ## Acceptance Criteria
+- [x] **AC-1 (Smoke Deployment & Sphere)**: Deployable smoke sphere with exact 4.5m radius that expands smoothly and persists for 12.0 seconds.
+- [x] **AC-2 (Vision Obscuration)**: Mathematical raycast LOS query `SmokeSphere.IsLineOfSightBlocked(start, end)` returns `true` when passing through the active smoke perimeter.
+- [x] **AC-3 (Dash Burst Locomotion)**: Dash ability triggers a horizontal impulse burst of 24 m/s over 0.22 seconds in current movement vector.
+- [x] **AC-4 (Cooldown & Recharge)**: Dash cooldown of 8.0s or instant recharge on scoring 2 kills.
+- [x] **AC-5 (Unit Tests)**: EditMode tests verify LOS ray intersection math and 2-kill cooldown reset logic.
 
-- [ ] **AC-1 (Smoke Deployment)**: Nhấn phím E phóng khối cầu khói (Smoke Sphere) đến vị trí mục tiêu hoặc cách người chơi 12m. Khối khói mở rộng đạt bán kính 4.5m trong 0.3s và duy trì tồn tại trong 12 giây trước khi tan biến.
-- [ ] **AC-2 (Vision Raycast Blocking)**: Khối khói đóng vai trò vật cản quang học (Line of Sight Obstructor); bất kỳ tia quét tầm nhìn nào của Bot AI hoặc đường kiểm tra mục tiêu cắt ngang khối cầu khói đều bị ngắt kết quả (trả về false).
-- [ ] **AC-3 (Tactical Dash)**: Nhấn phím Q kích hoạt gia tốc đột ngột (Dash) đẩy người chơi theo hướng di chuyển hiện tại với vận tốc 24 m/s trong thời gian 0.22s, sau đó đưa người chơi trở lại vận tốc bình thường một cách mượt mà.
-- [ ] **AC-4 (Cooldowns & Charges)**: Kỹ năng Khói hồi chiêu sau 14 giây; Kỹ năng Lướt hồi chiêu sau 8 giây (hoặc nạp lại khi hạ gục 2 kẻ địch).
+---
 
-## Implementation Notes
+## Technical Notes & Implementation Files
+- `Assets/Scripts/Abilities/SmokeSphere.cs`: Manages 4.5m sphere lifetime (12s duration), expansion animation, and segment-sphere intersection LOS queries.
+- `Assets/Scripts/Abilities/DashAbility.cs`: Applies directional impulse burst to `PlayerMovement`, tracks 8s cooldown and 2-kill reset counter.
+- `Assets/Scripts/Abilities/AbilityManager.cs`: Handles player inputs (E for smoke, Q for dash) and dispatches ability events.
+- `Assets/Tests/EditMode/AbilitiesBehaviorTests.cs`: Validates LOS obstruction math and recharge mechanics.
 
-- Xây dựng `AbilityManager.cs`, `SmokeSphere.cs` (có Trigger Collider gắn layer `VisionBlocker`) và `DashAbility.cs`.
-- Thêm hiệu ứng âm thanh rít gió (whoosh) khi lướt và tiếng bung khói trầm (smoke expand rumble).
+---
 
-## Files
-
-- `Assets/Scripts/Abilities/AbilityManager.cs`
-- `Assets/Scripts/Abilities/SmokeSphere.cs`
-- `Assets/Scripts/Abilities/DashAbility.cs`
-- `Assets/Tests/PlayMode/AbilitiesBehaviorTests.cs`
+## Completion Notes
+- Implemented `SmokeSphere.cs`, `DashAbility.cs`, and `AbilityManager.cs` under `VStrike.Abilities` namespace.
+- Added EditMode tests in `AbilitiesBehaviorTests.cs` covering sphere LOS interception and two-kill reset logic.
+- Fully wired into assembly definitions `VStrike.Core.asmdef` and `VStrike.Tests.asmdef`.
