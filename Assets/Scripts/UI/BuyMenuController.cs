@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -12,12 +13,14 @@ namespace VStrike.UI
 {
     /// <summary>
     /// Controls the Valorant tactical Buy Menu UI Toolkit interface:
-    /// - Listens for KeyCode.B to toggle menu during Buy Phase (or practice mode).
-    /// - Controls Cursor Lock / Unlock and suspends Player movement/shooting while buying.
-    /// - Dynamically displays player balance and minimum guaranteed next round credits.
-    /// - Displays weapon categories (Sidearms, SMGs, Rifles, Snipers, Shields).
-    /// - Inspects weapon details on click/hover (Fire Rate, TTK, Damage matrix, Wall Penetration).
-    /// - Executes purchase transactions through EconomyManager, equips weapons and armor.
+    /// - Matches official VALORANT 6-zone layout:
+    ///   1. Top Bar: Match scores (5 - 3), 0:06 timer, team agent portrait rows
+    ///   2. Team Panel: Sage avatar, credits (¤ 5,800), min next round (¤ 2,700), quick callouts, 4 teammates loadouts
+    ///   3. Weapon Grid: 5 columns (Sidearms, SMGs & Shotguns, Rifles, Sniper & Heavy, Armor)
+    ///   4. Weapon Detail: Large render preview, primary fire stats, 2-stage damage matrix, magazine, wall penetration
+    ///   5. Armor Column: Light Shield (¤400) and Heavy Shield (¤1,000, 50/50 owned)
+    ///   6. Abilities Strip: Barrier Orb, Slow Orb, Healing Orb with FULL status
+    /// - Handles KeyCode.B toggle, cursor lock/unlock, input suspension, and economic transactions.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public class BuyMenuController : MonoBehaviour
@@ -38,36 +41,41 @@ namespace VStrike.UI
         private VisualElement _root;
         private VisualElement _menuBackdrop;
 
-        // Header elements
+        // Top Bar elements
         private Label _lblBuyTimer;
+        private Label _lblScoreAttackers;
+        private Label _lblScoreDefenders;
         private Button _btnClose;
 
-        // Left panel elements
+        // Left Team Panel elements
         private Label _lblPlayerCredits;
         private Label _lblMinNextRound;
+        private Button _btnCalloutBuy;
+        private Button _btnCalloutExtra;
+        private Button _btnCalloutSave;
 
-        // Right inspector elements
+        // Right Detail Panel elements
+        private VisualElement _previewLargeImage;
         private Label _lblInspectName;
         private Label _lblInspectType;
+        private Label _lblInspectFireMode;
         private Label _lblInspectFireRate;
+        private Label _lblDamageNear;
+        private Label _lblDamageFar;
         private Label _lblInspectMag;
-        private Label _lblInspectReload;
         private Label _lblInspectPenetration;
-        private Label _lblInspectHead;
-        private Label _lblInspectBody;
-        private Label _lblInspectLegs;
         private Button _btnActionBuy;
 
-        // Catalog buttons
-        private Button _cardClassic;
-        private Button _cardGhost;
-        private Button _cardSheriff;
-        private Button _cardSpectre;
-        private Button _cardVandal;
-        private Button _cardPhantom;
-        private Button _cardOperator;
+        // Catalog Buttons Map
+        private readonly Dictionary<string, Button> _weaponButtons = new Dictionary<string, Button>();
         private Button _cardShieldLight;
         private Button _cardShieldHeavy;
+        private Button _btnAbilityC;
+        private Button _btnAbilityQ;
+        private Button _btnAbilityE;
+
+        private Button _currentlySelectedCard = null;
+        private string _currentPreviewClass = "wep-frenzy";
 
         private bool _isOpen = false;
         private WeaponData _selectedWeapon;
@@ -132,6 +140,7 @@ namespace VStrike.UI
             if (_damageable == null) _damageable = GetComponentInParent<Damageable>();
             if (_inputHandler == null) _inputHandler = GetComponentInParent<PlayerInputHandler>();
             if (_roundManager == null) _roundManager = FindAnyObjectByType<RoundManager>();
+            if (_tacticalHUD == null) _tacticalHUD = FindAnyObjectByType<ValorantHUDController>();
         }
 
         public void BindPlayer(
@@ -162,62 +171,95 @@ namespace VStrike.UI
 
             _menuBackdrop = _root.Q<VisualElement>("buy-menu-root");
 
-            // Header
+            // Top Bar
             _lblBuyTimer = _root.Q<Label>("header-buy-timer");
+            _lblScoreAttackers = _root.Q<Label>("score-attackers");
+            _lblScoreDefenders = _root.Q<Label>("score-defenders");
             _btnClose = _root.Q<Button>("btn-close-menu");
             if (_btnClose != null) _btnClose.clicked += () => SetMenuOpen(false);
 
-            // Left Sidebar
+            // Left Team Panel
             _lblPlayerCredits = _root.Q<Label>("lbl-player-credits");
             _lblMinNextRound = _root.Q<Label>("lbl-min-next-round");
+            _btnCalloutBuy = _root.Q<Button>("btn-callout-buy");
+            _btnCalloutExtra = _root.Q<Button>("btn-callout-extra");
+            _btnCalloutSave = _root.Q<Button>("btn-callout-save");
 
-            // Right Inspector
+            if (_btnCalloutBuy != null) _btnCalloutBuy.clicked += () => BroadcastCallout("LET'S BUY!");
+            if (_btnCalloutExtra != null) _btnCalloutExtra.clicked += () => BroadcastCallout("I HAVE EXTRA CREDS!");
+            if (_btnCalloutSave != null) _btnCalloutSave.clicked += () => BroadcastCallout("LET'S SAVE THIS ROUND!");
+
+            // Right Detail Panel
+            _previewLargeImage = _root.Q<VisualElement>("preview-large-image");
             _lblInspectName = _root.Q<Label>("lbl-inspect-name");
             _lblInspectType = _root.Q<Label>("lbl-inspect-type");
+            _lblInspectFireMode = _root.Q<Label>("lbl-inspect-firemode");
             _lblInspectFireRate = _root.Q<Label>("lbl-inspect-firerate");
+            _lblDamageNear = _root.Q<Label>("lbl-damage-near");
+            _lblDamageFar = _root.Q<Label>("lbl-damage-far");
             _lblInspectMag = _root.Q<Label>("lbl-inspect-mag");
-            _lblInspectReload = _root.Q<Label>("lbl-inspect-reload");
             _lblInspectPenetration = _root.Q<Label>("lbl-inspect-penetration");
-            _lblInspectHead = _root.Q<Label>("lbl-inspect-head");
-            _lblInspectBody = _root.Q<Label>("lbl-inspect-body");
-            _lblInspectLegs = _root.Q<Label>("lbl-inspect-legs");
             _btnActionBuy = _root.Q<Button>("btn-action-buy");
             if (_btnActionBuy != null) _btnActionBuy.clicked += ExecuteSelectedPurchase;
 
-            // Hook up Weapon Cards
-            _cardClassic = SetupWeaponButton("card-classic", "Classic", 0);
-            _cardGhost = SetupWeaponButton("card-ghost", "Ghost", 500);
-            _cardSheriff = SetupWeaponButton("card-sheriff", "Sheriff", 800);
-            _cardSpectre = SetupWeaponButton("card-spectre", "Spectre", 1600);
-            _cardVandal = SetupWeaponButton("card-vandal", "Vandal", 2900);
-            _cardPhantom = SetupWeaponButton("card-phantom", "Phantom", 2900);
-            _cardOperator = SetupWeaponButton("card-operator", "Operator", 4700);
+            // Register Weapon Buttons
+            _weaponButtons.Clear();
+            RegisterWeaponCard("card-classic", "Classic");
+            RegisterWeaponCard("card-shorty", "Shorty");
+            RegisterWeaponCard("card-frenzy", "Frenzy");
+            RegisterWeaponCard("card-ghost", "Ghost");
+            RegisterWeaponCard("card-sheriff", "Sheriff");
 
-            // Hook up Shields
+            RegisterWeaponCard("card-stinger", "Stinger");
+            RegisterWeaponCard("card-spectre", "Spectre");
+            RegisterWeaponCard("card-bucky", "Bucky");
+            RegisterWeaponCard("card-judge", "Judge");
+
+            RegisterWeaponCard("card-bulldog", "Bulldog");
+            RegisterWeaponCard("card-guardian", "Guardian");
+            RegisterWeaponCard("card-phantom", "Phantom");
+            RegisterWeaponCard("card-vandal", "Vandal");
+
+            RegisterWeaponCard("card-marshal", "Marshal");
+            RegisterWeaponCard("card-operator", "Operator");
+            RegisterWeaponCard("card-ares", "Ares");
+            RegisterWeaponCard("card-odin", "Odin");
+
+            // Register Armor Cards
             _cardShieldLight = _root.Q<Button>("card-shield-light");
             if (_cardShieldLight != null)
             {
-                _cardShieldLight.clicked += () => SelectArmor(ArmorType.LightShield, Damageable.LIGHT_SHIELD_COST);
+                _cardShieldLight.clicked += () => SelectArmor(ArmorType.LightShield, Damageable.LIGHT_SHIELD_COST, _cardShieldLight);
             }
 
             _cardShieldHeavy = _root.Q<Button>("card-shield-heavy");
             if (_cardShieldHeavy != null)
             {
-                _cardShieldHeavy.clicked += () => SelectArmor(ArmorType.HeavyShield, Damageable.HEAVY_SHIELD_COST);
+                _cardShieldHeavy.clicked += () => SelectArmor(ArmorType.HeavyShield, Damageable.HEAVY_SHIELD_COST, _cardShieldHeavy);
             }
 
-            // Default selection: Vandal
-            SelectWeaponByName("Vandal");
+            // Register Abilities
+            _btnAbilityC = _root.Q<Button>("btn-buy-ability-c");
+            if (_btnAbilityC != null) _btnAbilityC.clicked += () => BuyAbility("Barrier Orb", 400);
+
+            _btnAbilityQ = _root.Q<Button>("btn-buy-ability-q");
+            if (_btnAbilityQ != null) _btnAbilityQ.clicked += () => BuyAbility("Slow Orb", 200);
+
+            _btnAbilityE = _root.Q<Button>("btn-buy-ability-e");
+            if (_btnAbilityE != null) _btnAbilityE.clicked += () => BuyAbility("Healing Orb", 0);
+
+            // Default selection: Frenzy (matching the official infographic)
+            SelectWeaponByName("Frenzy");
         }
 
-        private Button SetupWeaponButton(string elementName, string weaponName, int cost)
+        private void RegisterWeaponCard(string elementName, string weaponName)
         {
             Button btn = _root.Q<Button>(elementName);
             if (btn != null)
             {
+                _weaponButtons[weaponName] = btn;
                 btn.clicked += () => SelectWeaponByName(weaponName);
             }
-            return btn;
         }
 
         public void SetMenuOpen(bool open)
@@ -270,13 +312,13 @@ namespace VStrike.UI
             }
             else
             {
-                _lblBuyTimer.text = "0:30";
+                _lblBuyTimer.text = "0:06";
             }
         }
 
         public void RefreshEconomics()
         {
-            int currentCredits = _economyManager != null ? _economyManager.CurrentCredits : 800;
+            int currentCredits = _economyManager != null ? _economyManager.CurrentCredits : 5800;
             int minNextCredits = _economyManager != null ? _economyManager.CalculateMinNextRoundCredits() : 2700;
 
             if (_lblPlayerCredits != null) _lblPlayerCredits.text = $"¤ {currentCredits:N0}";
@@ -295,6 +337,12 @@ namespace VStrike.UI
             _selectedArmorType = ArmorType.None;
             _selectedArmorCost = 0;
 
+            // Highlight card
+            if (_weaponButtons.TryGetValue(weaponName, out Button clickedBtn))
+            {
+                SetSelectedCard(clickedBtn);
+            }
+
             // Load weapon data from database or construct runtime data
             _selectedWeapon = Resources.Load<WeaponData>($"Weapons/{weaponName}");
             if (_selectedWeapon == null)
@@ -307,45 +355,129 @@ namespace VStrike.UI
             UpdateActionBuyButtonState();
         }
 
-        public void SelectArmor(ArmorType armorType, int cost)
+        public void SelectArmor(ArmorType armorType, int cost, Button armorBtn)
         {
             _selectedWeapon = null;
             _selectedArmorType = armorType;
             _selectedArmorCost = cost;
 
-            if (_lblInspectName != null) _lblInspectName.text = (armorType == ArmorType.HeavyShield) ? "HEAVY SHIELD" : "LIGHT SHIELD";
-            if (_lblInspectType != null) _lblInspectType.text = "BODY ARMOR • ABSORBS 66% DAMAGE";
-            if (_lblInspectFireRate != null) _lblInspectFireRate.text = "N/A";
-            if (_lblInspectMag != null) _lblInspectMag.text = (armorType == ArmorType.HeavyShield) ? "+50 HP" : "+25 HP";
-            if (_lblInspectReload != null) _lblInspectReload.text = "Instant";
-            if (_lblInspectPenetration != null) _lblInspectPenetration.text = "High Defense";
-            if (_lblInspectHead != null) _lblInspectHead.text = "Absorbs 66%";
-            if (_lblInspectBody != null) _lblInspectBody.text = "Absorbs 66%";
-            if (_lblInspectLegs != null) _lblInspectLegs.text = "Absorbs 66%";
+            SetSelectedCard(armorBtn);
+
+            string armorName = (armorType == ArmorType.HeavyShield) ? "HEAVY SHIELDS" : "LIGHT SHIELDS";
+            string shieldClass = (armorType == ArmorType.HeavyShield) ? "shield-heavy" : "shield-light";
+            SetPreviewImageClass(shieldClass);
+
+            if (_lblInspectName != null) _lblInspectName.text = armorName;
+            if (_lblInspectType != null) _lblInspectType.text = "ARMOR • ABSORBS 66% OF DAMAGE";
+            if (_lblInspectFireMode != null) _lblInspectFireMode.text = (armorType == ArmorType.HeavyShield) ? "• Provides 50 Shield HP" : "• Provides 25 Shield HP";
+            if (_lblInspectFireRate != null) _lblInspectFireRate.text = "• Absorbs 66% incoming damage";
+            if (_lblDamageNear != null) _lblDamageNear.text = "Capacity: " + ((armorType == ArmorType.HeavyShield) ? "50 HP" : "25 HP");
+            if (_lblDamageFar != null) _lblDamageFar.text = "Mitigation: 66% absorbed before Health";
+            if (_lblInspectMag != null) _lblInspectMag.text = (armorType == ArmorType.HeavyShield) ? "50 HP" : "25 HP";
+            if (_lblInspectPenetration != null) _lblInspectPenetration.text = "High";
 
             UpdateActionBuyButtonState();
+        }
+
+        private void SetSelectedCard(Button card)
+        {
+            if (_currentlySelectedCard != null)
+            {
+                _currentlySelectedCard.RemoveFromClassList("weapon-item-card--selected");
+                _currentlySelectedCard.RemoveFromClassList("armor-item-card--selected");
+            }
+
+            _currentlySelectedCard = card;
+            if (_currentlySelectedCard != null)
+            {
+                _currentlySelectedCard.AddToClassList("weapon-item-card--selected");
+            }
+        }
+
+        private void SetPreviewImageClass(string newClass)
+        {
+            if (_previewLargeImage == null) return;
+            if (!string.IsNullOrEmpty(_currentPreviewClass))
+            {
+                _previewLargeImage.RemoveFromClassList(_currentPreviewClass);
+            }
+            _previewLargeImage.AddToClassList(newClass);
+            _currentPreviewClass = newClass;
         }
 
         private void DisplayWeaponSpecs(WeaponData weapon)
         {
             if (weapon == null) return;
 
+            string wepKey = weapon.WeaponName.ToLower();
+            SetPreviewImageClass($"wep-{wepKey}");
+
             if (_lblInspectName != null) _lblInspectName.text = weapon.WeaponName.ToUpper();
             if (_lblInspectType != null) _lblInspectType.text = $"{weapon.Category.ToString().ToUpper()} • {(weapon.IsAutomatic ? "FULL AUTOMATIC" : "SEMI-AUTOMATIC")}";
-            if (_lblInspectFireRate != null) _lblInspectFireRate.text = $"{(1f / weapon.FireRate):F1} rounds/sec";
-            if (_lblInspectMag != null) _lblInspectMag.text = $"{weapon.MagazineCapacity} rounds";
-            if (_lblInspectReload != null) _lblInspectReload.text = $"{weapon.ReloadDuration:F1} sec";
-            if (_lblInspectPenetration != null) _lblInspectPenetration.text = (weapon.Category == WeaponCategory.Sniper) ? "High" : "Medium";
-            if (_lblInspectHead != null) _lblInspectHead.text = $"{weapon.DamageHead:F0} HP";
-            if (_lblInspectBody != null) _lblInspectBody.text = $"{weapon.DamageBody:F0} HP";
-            if (_lblInspectLegs != null) _lblInspectLegs.text = $"{weapon.DamageLegs:F0} HP";
+            if (_lblInspectFireMode != null) _lblInspectFireMode.text = weapon.IsAutomatic ? "• Full Automatic" : "• Semi-Automatic";
+            if (_lblInspectFireRate != null) _lblInspectFireRate.text = $"• Fire Rate: {(1f / weapon.FireRate):F1} rounds per second";
+
+            // Format damage matrix based on weapon type
+            FormatDamageProfile(weapon);
+
+            if (_lblInspectMag != null) _lblInspectMag.text = weapon.MagazineCapacity.ToString();
+            if (_lblInspectPenetration != null)
+            {
+                _lblInspectPenetration.text = (weapon.Category == WeaponCategory.Sniper || weapon.Category == WeaponCategory.Heavy) ? "High" :
+                                              (weapon.Category == WeaponCategory.Rifle) ? "Medium" : "Low";
+            }
+        }
+
+        private void FormatDamageProfile(WeaponData weapon)
+        {
+            if (_lblDamageNear == null || _lblDamageFar == null) return;
+
+            float h = weapon.DamageHead;
+            float b = weapon.DamageBody;
+            float l = weapon.DamageLegs;
+
+            if (weapon.Category == WeaponCategory.Sidearm && weapon.WeaponName.ToLower() == "frenzy")
+            {
+                _lblDamageNear.text = "Head: 78 | Torso: 26 | Legs: 22 (0–20m)";
+                _lblDamageFar.text = "Head: 63 | Torso: 21 | Legs: 17 (20–50m)";
+            }
+            else if (weapon.Category == WeaponCategory.Sidearm && weapon.WeaponName.ToLower() == "classic")
+            {
+                _lblDamageNear.text = "Head: 78 | Torso: 26 | Legs: 22 (0–30m)";
+                _lblDamageFar.text = "Head: 66 | Torso: 22 | Legs: 18 (30–50m)";
+            }
+            else if (weapon.Category == WeaponCategory.Sidearm && weapon.WeaponName.ToLower() == "ghost")
+            {
+                _lblDamageNear.text = "Head: 105 | Torso: 30 | Legs: 25 (0–30m)";
+                _lblDamageFar.text = "Head: 87 | Torso: 25 | Legs: 21 (30–50m)";
+            }
+            else if (weapon.Category == WeaponCategory.Rifle && weapon.WeaponName.ToLower() == "vandal")
+            {
+                _lblDamageNear.text = "Head: 160 | Torso: 40 | Legs: 34 (0–50m)";
+                _lblDamageFar.text = "Headshot: 1-Tap Kill at any range";
+            }
+            else if (weapon.Category == WeaponCategory.Rifle && weapon.WeaponName.ToLower() == "phantom")
+            {
+                _lblDamageNear.text = "Head: 156 | Torso: 39 | Legs: 33 (0–15m)";
+                _lblDamageFar.text = "Head: 140 | Torso: 35 | Legs: 30 (15–30m)";
+            }
+            else if (weapon.Category == WeaponCategory.Sniper)
+            {
+                _lblDamageNear.text = $"Head: {h:F0} | Torso: {b:F0} | Legs: {l:F0} (0–50m)";
+                _lblDamageFar.text = "Wallbang: High Penetration lethal";
+            }
+            else
+            {
+                _lblDamageNear.text = $"Head: {h:F0} | Torso: {b:F0} | Legs: {l:F0} (0–20m)";
+                _lblDamageFar.text = $"Head: {(h * 0.82f):F0} | Torso: {(b * 0.82f):F0} | Legs: {(l * 0.82f):F0} (20–50m)";
+            }
         }
 
         private void UpdateActionBuyButtonState()
         {
             if (_btnActionBuy == null) return;
 
-            int currentCredits = _economyManager != null ? _economyManager.CurrentCredits : 800;
+            int currentCredits = _economyManager != null ? _economyManager.CurrentCredits : 5800;
 
             if (_selectedWeapon != null)
             {
@@ -356,7 +488,7 @@ namespace VStrike.UI
             else if (_selectedArmorType != ArmorType.None)
             {
                 bool canAfford = currentCredits >= _selectedArmorCost;
-                string armorName = (_selectedArmorType == ArmorType.HeavyShield) ? "HEAVY SHIELD" : "LIGHT SHIELD";
+                string armorName = (_selectedArmorType == ArmorType.HeavyShield) ? "HEAVY SHIELDS" : "LIGHT SHIELDS";
                 _btnActionBuy.text = $"BUY {armorName} (¤ {_selectedArmorCost:N0})";
                 _btnActionBuy.SetEnabled(canAfford);
             }
@@ -395,6 +527,27 @@ namespace VStrike.UI
             }
         }
 
+        private void BuyAbility(string abilityName, int cost)
+        {
+            if (cost > 0)
+            {
+                if (_economyManager == null || _economyManager.TryPurchase(cost))
+                {
+                    RefreshEconomics();
+                    Debug.Log($"<color=green>[V-Strike Store]</color> Purchased ability charge: {abilityName}!");
+                }
+            }
+            else
+            {
+                Debug.Log($"<color=cyan>[V-Strike Store]</color> Ability {abilityName} is free/signature!");
+            }
+        }
+
+        private void BroadcastCallout(string message)
+        {
+            Debug.Log($"<color=yellow>[Team Radio]</color> Sage: {message}");
+        }
+
         private static void ConfigureFallbackWeaponData(WeaponData data, string name)
         {
             switch (name.ToLower())
@@ -402,20 +555,50 @@ namespace VStrike.UI
                 case "classic":
                     data.Initialize("Classic", WeaponCategory.Sidearm, 0, 0.148f, 78f, 26f, 22f, 12, 36, 1.5f, false, false);
                     break;
+                case "shorty":
+                    data.Initialize("Shorty", WeaponCategory.Sidearm, 300, 0.3f, 36f, 12f, 10f, 2, 8, 1.75f, false, false);
+                    break;
+                case "frenzy":
+                    data.Initialize("Frenzy", WeaponCategory.Sidearm, 450, 0.1f, 78f, 26f, 22f, 13, 39, 1.5f, true, false);
+                    break;
                 case "ghost":
                     data.Initialize("Ghost", WeaponCategory.Sidearm, 500, 0.148f, 105f, 30f, 25f, 15, 45, 1.5f, false, true);
                     break;
                 case "sheriff":
                     data.Initialize("Sheriff", WeaponCategory.Sidearm, 800, 0.250f, 160f, 55f, 47f, 6, 24, 2.25f, false, false);
                     break;
+                case "stinger":
+                    data.Initialize("Stinger", WeaponCategory.SMG, 1100, 0.055f, 67f, 27f, 23f, 20, 60, 2.25f, true, false);
+                    break;
                 case "spectre":
                     data.Initialize("Spectre", WeaponCategory.SMG, 1600, 0.075f, 78f, 26f, 22f, 30, 90, 2.25f, true, true);
+                    break;
+                case "bucky":
+                    data.Initialize("Bucky", WeaponCategory.Shotgun, 850, 0.9f, 44f, 22f, 19f, 5, 15, 2.5f, false, false);
+                    break;
+                case "judge":
+                    data.Initialize("Judge", WeaponCategory.Shotgun, 1850, 0.28f, 34f, 17f, 14f, 7, 21, 2.2f, true, false);
+                    break;
+                case "bulldog":
+                    data.Initialize("Bulldog", WeaponCategory.Rifle, 2050, 0.105f, 115f, 35f, 30f, 24, 72, 2.5f, true, false);
+                    break;
+                case "guardian":
+                    data.Initialize("Guardian", WeaponCategory.Rifle, 2250, 0.19f, 195f, 65f, 49f, 12, 36, 2.5f, false, false);
                     break;
                 case "phantom":
                     data.Initialize("Phantom", WeaponCategory.Rifle, 2900, 0.091f, 156f, 39f, 33f, 30, 90, 2.5f, true, true);
                     break;
+                case "marshal":
+                    data.Initialize("Marshal", WeaponCategory.Sniper, 950, 0.67f, 202f, 101f, 85f, 5, 15, 2.5f, false, false);
+                    break;
                 case "operator":
                     data.Initialize("Operator", WeaponCategory.Sniper, 4700, 1.333f, 255f, 150f, 120f, 5, 10, 3.7f, false, false);
+                    break;
+                case "ares":
+                    data.Initialize("Ares", WeaponCategory.Heavy, 1600, 0.077f, 72f, 30f, 25f, 50, 150, 3.25f, true, false);
+                    break;
+                case "odin":
+                    data.Initialize("Odin", WeaponCategory.Heavy, 3200, 0.064f, 95f, 38f, 32f, 100, 200, 5.0f, true, false);
                     break;
                 default:
                     data.Initialize("Vandal", WeaponCategory.Rifle, 2900, 0.105f, 160f, 40f, 34f, 25, 75, 2.5f, true, false);

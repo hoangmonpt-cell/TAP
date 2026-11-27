@@ -50,6 +50,8 @@ namespace VStrike.Editor
             }
         }
 
+        [MenuItem("TAP/Generate Ascent Tactical Map (Full Setup)")]
+        [MenuItem("TAP/Re-generate Full Map & Buy Menu Now")]
         [MenuItem("V-Strike/Generate Ascent Tactical Map (Full Setup)")]
         [MenuItem("V-Strike/Re-generate Full Map & Buy Menu Now")]
         public static void GenerateAscentMap()
@@ -128,10 +130,10 @@ namespace VStrike.Editor
             player.transform.position = new Vector3(0f, 1f, -42f);
             player.transform.rotation = Quaternion.identity;
 
-            // 12. 3 Defender AI Bots holding Chokepoints
-            CreateAIBot("Bot_A_Site_Anchor", new Vector3(25f, 1f, 24f), Team.Defenders, BotRole.Sentinel);
-            CreateAIBot("Bot_Mid_Sniper", new Vector3(0f, 1f, 28f), Team.Defenders, BotRole.Duelist);
-            CreateAIBot("Bot_B_Site_Defender", new Vector3(-25f, 1f, 25f), Team.Defenders, BotRole.Controller);
+            // 12. 3 Defender AI Bots holding Chokepoints (Facing South towards Attackers)
+            CreateAIBot("Bot_A_Site_Anchor", new Vector3(25f, 1f, 24f), Quaternion.Euler(0f, 180f, 0f), Team.Defenders, BotRole.Sentinel);
+            CreateAIBot("Bot_Mid_Sniper", new Vector3(0f, 1f, 28f), Quaternion.Euler(0f, 180f, 0f), Team.Defenders, BotRole.Duelist);
+            CreateAIBot("Bot_B_Site_Defender", new Vector3(-25f, 1f, 25f), Quaternion.Euler(0f, 180f, 0f), Team.Defenders, BotRole.Controller);
 
             // 13. Auto-bake NavMesh for AI Navigation
             NavMeshSurface navSurface = mapRoot.AddComponent<NavMeshSurface>();
@@ -446,8 +448,8 @@ namespace VStrike.Editor
             fpsCamSO.FindProperty("_virtualCameraTransform").objectReferenceValue = vcamGo.transform;
             fpsCamSO.ApplyModifiedProperties();
 
-            // 2. Default Capsule Visual Body for Player (Rendered ShadowsOnly so it doesn't block FPS camera)
-            AttachCapsuleVisual(playerGo.transform, true);
+            // 2. Tactical FPS Placeholder Character Model (Rendered ShadowsOnly for local player so it doesn't block FPS camera)
+            AttachTacticalCharacterVisual(playerGo.transform, true, damageable);
 
             // ════════════════════════════════════════════════════════════════
             // ATTACH OFFICIAL 7-ZONE VALORANT UI TOOLKIT HUD
@@ -478,40 +480,37 @@ namespace VStrike.Editor
             return playerGo;
         }
 
-        private static void AttachCapsuleVisual(Transform parent, bool isPlayer)
+        private static void AttachTacticalCharacterVisual(Transform parent, bool isPlayer, Damageable damageable)
         {
-            const string BODY_PREFAB_PATH = "Assets/AssetHunts!/GameDev Essential Kit - Capsule/Asset/Capsule Full Body/Body_AA_01.prefab";
-            const string EYE_PREFAB_PATH = "Assets/AssetHunts!/GameDev Essential Kit - Capsule/Asset/Capsule Eye/Eyes_Basic_Male_01.prefab";
-
-            GameObject bodyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(BODY_PREFAB_PATH);
-            if (bodyPrefab != null)
+            const string CHAR_PREFAB_PATH = "Assets/Characters/Placeholder/Prefabs/Placeholder_Character.prefab";
+            GameObject charPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(CHAR_PREFAB_PATH);
+            if (charPrefab != null)
             {
-                GameObject visual = Object.Instantiate(bodyPrefab, parent);
-                visual.name = isPlayer ? "Player_Capsule_Model" : "Bot_Capsule_Model";
+                GameObject visual = Object.Instantiate(charPrefab, parent);
+                visual.name = isPlayer ? "Player_Tactical_Model" : "Bot_Tactical_Model";
                 visual.transform.localPosition = Vector3.zero;
                 visual.transform.localRotation = Quaternion.identity;
 
-                // For the local first-person player, set shadow casting only so the mesh never clips into the FPS view!
-                if (isPlayer)
+                var hitboxSys = visual.GetComponent<VStrike.Characters.ModularHitboxSystem>();
+                if (hitboxSys != null && damageable != null)
                 {
-                    foreach (var r in visual.GetComponentsInChildren<Renderer>())
-                    {
-                        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
-                    }
+                    hitboxSys.SetDamageable(damageable);
                 }
 
-                // Attach Eyes
-                GameObject eyePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(EYE_PREFAB_PATH);
-                if (eyePrefab != null)
+                var pose = visual.GetComponent<VStrike.Characters.CharacterPoseController>();
+                if (pose != null)
                 {
-                    GameObject eyes = Object.Instantiate(eyePrefab, visual.transform);
-                    eyes.name = "Capsule_Eyes";
-                    eyes.transform.localPosition = new Vector3(0f, 1.25f, 0.45f);
-                    eyes.transform.localRotation = Quaternion.identity;
+                    pose.SetPose(VStrike.Characters.TacticalPose.RifleReady);
+                }
 
-                    if (isPlayer)
+                if (isPlayer)
+                {
+                    // For local player, only head & neck meshes cast shadows only to prevent FPS camera clipping,
+                    // while the entire body, tactical armor, pouches, arms, legs, and boots remain fully visible in Scene view and when looking down!
+                    var binding = visual.GetComponent<VStrike.Characters.CharacterModelBinding>();
+                    if (binding != null && binding.HeadJoint != null)
                     {
-                        foreach (var r in eyes.GetComponentsInChildren<Renderer>())
+                        foreach (var r in binding.HeadJoint.GetComponentsInChildren<Renderer>())
                         {
                             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
                         }
@@ -520,10 +519,11 @@ namespace VStrike.Editor
             }
         }
 
-        private static GameObject CreateAIBot(string name, Vector3 pos, Team team, BotRole role)
+        private static GameObject CreateAIBot(string name, Vector3 pos, Quaternion rot, Team team, BotRole role)
         {
             GameObject botGo = new GameObject(name);
             botGo.transform.position = pos;
+            botGo.transform.rotation = rot;
 
             // Character Capsule Collider
             CapsuleCollider col = botGo.AddComponent<CapsuleCollider>();
@@ -531,25 +531,21 @@ namespace VStrike.Editor
             col.radius = 0.45f;
             col.center = new Vector3(0f, 0.9f, 0f);
 
-            // Attach Default Capsule Character Model
-            AttachCapsuleVisual(botGo.transform, false);
-
-            UnityEngine.AI.NavMeshAgent nav = botGo.AddComponent<UnityEngine.AI.NavMeshAgent>();
-            nav.speed = 4.2f;
-            nav.stoppingDistance = 4f;
-
             AIAgentController agent = botGo.AddComponent<AIAgentController>();
             agent.SetTeam(team);
 
             AIPerception perception = botGo.AddComponent<AIPerception>();
             Damageable damageable = botGo.AddComponent<Damageable>();
 
-            GameObject headGo = new GameObject("Head_Hitbox");
-            headGo.transform.parent = botGo.transform;
-            headGo.transform.localPosition = new Vector3(0f, 1.4f, 0f);
-            SphereCollider headCol = headGo.AddComponent<SphereCollider>();
-            headCol.radius = 0.3f;
-            HitboxComponent headHitbox = headGo.AddComponent<HitboxComponent>();
+            // Attach Modular Tactical Character Model (with 17 Hitboxes & Rifle Ready Pose)
+            AttachTacticalCharacterVisual(botGo.transform, false, damageable);
+
+            UnityEngine.AI.NavMeshAgent nav = botGo.AddComponent<UnityEngine.AI.NavMeshAgent>();
+            if (nav != null)
+            {
+                nav.speed = 4.2f;
+                nav.stoppingDistance = 4f;
+            }
 
             AIBotBrain brain = botGo.AddComponent<AIBotBrain>();
 

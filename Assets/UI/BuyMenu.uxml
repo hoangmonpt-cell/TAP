@@ -1,201 +1,398 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <Style src="project://database/Assets/UI/BuyMenu.uss" />
-    <ui:VisualElement name="buy-menu-root" class="buy-menu-backdrop">
-        <!-- ════════ TOP HEADER BAR ════════ -->
-        <ui:VisualElement name="top-header" class="header-container">
-            <ui:VisualElement class="header-left">
-                <ui:Label text="ATTACKERS" class="header-team-text text-teal" />
-                <ui:Label name="header-score-left" text="5" class="header-score text-teal" />
+
+    <ui:VisualElement name="buy-menu-root" class="buy-menu-backdrop" style="flex-grow: 1; width: 100%; height: 100%;">
+        <!-- ════════════════════════════════════════════════════════════════
+             ZONE 1: TOP BAR (MATCH INFO, SCORES, BUY TIMER, AGENT PORTRAITS)
+             ════════════════════════════════════════════════════════════════ -->
+        <ui:VisualElement name="top-bar" class="top-bar-container">
+            <!-- Attackers Side -->
+            <ui:VisualElement class="top-team-side top-team-attackers">
+                <ui:Label text="ATTACKERS" class="top-team-label text-teal" />
+                <ui:Label name="score-attackers" text="5" class="top-score-num text-teal" />
+                <ui:VisualElement class="top-agent-row">
+                    <ui:VisualElement class="agent-pill-portrait agent-sage" />
+                    <ui:VisualElement class="agent-pill-portrait agent-pandale" />
+                    <ui:VisualElement class="agent-pill-portrait agent-shiro" />
+                    <ui:VisualElement class="agent-pill-portrait agent-xyz" />
+                    <ui:VisualElement class="agent-pill-portrait agent-brimop" />
+                </ui:VisualElement>
             </ui:VisualElement>
 
-            <ui:VisualElement class="header-center">
-                <ui:Label name="header-buy-timer" text="0:25" class="header-timer-text" />
-                <ui:Label text="BUY PHASE" class="header-subtitle-text" />
+            <!-- Center Timer Pill -->
+            <ui:VisualElement class="top-timer-wrapper">
+                <ui:VisualElement class="top-valorant-icon" />
+                <ui:Label name="header-buy-timer" text="0:06" class="top-timer-text" />
             </ui:VisualElement>
 
-            <ui:VisualElement class="header-right">
-                <ui:Label name="header-score-right" text="3" class="header-score text-red" />
-                <ui:Label text="DEFENDERS" class="header-team-text text-red" />
-                <ui:Button name="btn-close-menu" text="✕" class="header-close-btn" />
+            <!-- Defenders Side -->
+            <ui:VisualElement class="top-team-side top-team-defenders">
+                <ui:VisualElement class="top-agent-row">
+                    <ui:VisualElement class="agent-pill-portrait agent-phoenix" />
+                    <ui:VisualElement class="agent-pill-portrait agent-raze" />
+                    <ui:VisualElement class="agent-pill-portrait agent-sova" />
+                    <ui:VisualElement class="agent-pill-portrait agent-viper" />
+                    <ui:VisualElement class="agent-pill-portrait agent-cypher" />
+                </ui:VisualElement>
+                <ui:Label name="score-defenders" text="3" class="top-score-num text-red" />
+                <ui:Label text="DEFENDERS" class="top-team-label text-red" />
+                <ui:Button name="btn-close-menu" text="✕" class="top-close-btn" />
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <!-- ════════ MAIN CONTENT THREE-COLUMN LAYOUT ════════ -->
-        <ui:VisualElement name="main-layout" class="content-row">
-            <!-- ── LEFT COLUMN: PLAYER & TEAM ECONOMY ── -->
-            <ui:VisualElement name="left-panel" class="panel-left">
-                <ui:VisualElement class="user-eco-card">
-                    <ui:VisualElement class="user-avatar-badge" />
-                    <ui:VisualElement class="user-eco-details">
-                        <ui:Label text="SAGE (YOU)" class="user-name-title" />
-                        <ui:Label name="lbl-player-credits" text="¤ 800" class="user-credits-val" />
-                        <ui:Label name="lbl-min-next-round" text="MIN NEXT ROUND: ¤ 2,700" class="user-min-next-lbl" />
+        <!-- ════════════════════════════════════════════════════════════════
+             MAIN CONTENT: 3 COLUMNS (TEAM PANEL, WEAPON GRID, DETAIL PANEL)
+             ════════════════════════════════════════════════════════════════ -->
+        <ui:VisualElement name="main-content-row" class="main-body-row">
+            
+            <!-- ── ZONE 2: TEAM PANEL (LEFT COLUMN, ~18-20% WIDTH) ── -->
+            <ui:VisualElement name="team-panel" class="team-panel-col">
+                <!-- User Economy Card -->
+                <ui:VisualElement class="player-eco-card">
+                    <ui:VisualElement class="player-eco-header">
+                        <ui:VisualElement class="player-avatar-box agent-sage" />
+                        <ui:VisualElement class="player-eco-meta">
+                            <ui:Label name="lbl-player-credits" text="¤ 5,800" class="player-credits-gold" />
+                            <ui:Label name="lbl-min-next-round" text="MIN NEXT ROUND: ¤ 2,700" class="player-min-next" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <!-- Quick Team Callout Buttons -->
+                    <ui:VisualElement class="team-callout-row">
+                        <ui:Button name="btn-callout-buy" text="LET'S BUY" class="callout-pill-btn" />
+                        <ui:Button name="btn-callout-extra" text="I HAVE EXTRA CREDS" class="callout-pill-btn" />
+                        <ui:Button name="btn-callout-save" text="LET'S SAVE" class="callout-pill-btn" />
                     </ui:VisualElement>
                 </ui:VisualElement>
 
-                <ui:Label text="TEAM LOADOUTS" class="section-title-label" />
-                <ui:ScrollView name="team-scroll-list" class="team-loadout-list">
-                    <ui:VisualElement class="teammate-card">
-                        <ui:Label text="Bot_Duelist_1" class="tm-name" />
-                        <ui:Label text="¤ 3,200" class="tm-credits" />
-                        <ui:Label text="VANDAL" class="tm-gun" />
-                        <ui:Label text="HEAVY" class="tm-armor" />
+                <!-- Teammates Roster Cards -->
+                <ui:ScrollView name="team-roster-scroll" class="teammates-scroll">
+                    <!-- Teammate 1: Pandale -->
+                    <ui:VisualElement class="teammate-row-card">
+                        <ui:VisualElement class="tm-avatar agent-pandale" />
+                        <ui:VisualElement class="tm-info-box">
+                            <ui:VisualElement class="tm-top-line">
+                                <ui:Label text="Pandale" class="tm-agent-name" />
+                                <ui:Label text="¤ 300" class="tm-credits-val" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="tm-loadout-icons">
+                                <ui:VisualElement class="tm-icon-gun wep-classic" />
+                                <ui:VisualElement class="tm-icon-gun wep-vandal" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
                     </ui:VisualElement>
-                    <ui:VisualElement class="teammate-card">
-                        <ui:Label text="Bot_Sentinel_2" class="tm-name" />
-                        <ui:Label text="¤ 1,900" class="tm-credits" />
-                        <ui:Label text="SPECTRE" class="tm-gun" />
-                        <ui:Label text="LIGHT" class="tm-armor" />
+
+                    <!-- Teammate 2: Shiro -->
+                    <ui:VisualElement class="teammate-row-card">
+                        <ui:VisualElement class="tm-avatar agent-shiro" />
+                        <ui:VisualElement class="tm-info-box">
+                            <ui:VisualElement class="tm-top-line">
+                                <ui:Label text="Shiro" class="tm-agent-name" />
+                                <ui:Label text="¤ 300" class="tm-credits-val" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="tm-loadout-icons">
+                                <ui:VisualElement class="tm-icon-gun wep-ghost" />
+                                <ui:VisualElement class="tm-icon-gun wep-spectre" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
                     </ui:VisualElement>
-                    <ui:VisualElement class="teammate-card">
-                        <ui:Label text="Bot_Controller_3" class="tm-name" />
-                        <ui:Label text="¤ 4,500" class="tm-credits" />
-                        <ui:Label text="PHANTOM" class="tm-gun" />
-                        <ui:Label text="HEAVY" class="tm-armor" />
+
+                    <!-- Teammate 3: XYZ -->
+                    <ui:VisualElement class="teammate-row-card">
+                        <ui:VisualElement class="tm-avatar agent-xyz" />
+                        <ui:VisualElement class="tm-info-box">
+                            <ui:VisualElement class="tm-top-line">
+                                <ui:Label text="XYZ" class="tm-agent-name" />
+                                <ui:Label text="¤ 1,300" class="tm-credits-val" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="tm-loadout-icons">
+                                <ui:VisualElement class="tm-icon-gun wep-sheriff" />
+                                <ui:VisualElement class="tm-icon-gun wep-phantom" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <!-- Teammate 4: BrimOP -->
+                    <ui:VisualElement class="teammate-row-card">
+                        <ui:VisualElement class="tm-avatar agent-brimop" />
+                        <ui:VisualElement class="tm-info-box">
+                            <ui:VisualElement class="tm-top-line">
+                                <ui:Label text="BrimOP" class="tm-agent-name" />
+                                <ui:Label text="¤ 2,500" class="tm-credits-val" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="tm-loadout-icons">
+                                <ui:VisualElement class="tm-icon-gun wep-classic" />
+                                <ui:VisualElement class="tm-icon-gun wep-operator" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:ScrollView>
             </ui:VisualElement>
 
-            <!-- ── CENTER COLUMN: WEAPON & SHIELD CATALOG ── -->
-            <ui:VisualElement name="center-panel" class="panel-center">
-                <ui:VisualElement class="catalog-columns-container">
-                    <!-- Column 1: Sidearms -->
-                    <ui:VisualElement class="category-col">
-                        <ui:Label text="SIDEARMS" class="category-header" />
-                        <ui:Button name="card-classic" class="weapon-card">
-                            <ui:Label text="CLASSIC" class="card-wep-name" />
-                            <ui:Label text="FREE" class="card-wep-cost text-teal" />
-                            <ui:Label text="OWNED" class="card-status-badge badge-owned" />
+            <!-- ── ZONE 3 + 5: WEAPON GRID + ARMOR + ABILITIES (CENTER, ~56% WIDTH) ── -->
+            <ui:VisualElement name="center-container" class="center-stage-col">
+                
+                <!-- WEAPON CATEGORIES & ARMOR GRID -->
+                <ui:VisualElement name="weapon-grid-row" class="weapon-grid-container">
+                    
+                    <!-- Sub-column 1: SIDEARMS -->
+                    <ui:VisualElement class="catalog-column sidearms-col">
+                        <ui:Label text="SIDEARMS" class="column-header-title" />
+                        
+                        <ui:Button name="card-classic" class="weapon-item-card">
+                            <ui:VisualElement class="card-text-header">
+                                <ui:Label text="OWNED" class="card-status-badge text-teal" />
+                                <ui:Label text="CLASSIC" class="card-wep-title" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="card-gun-silhouette wep-classic" />
+                            <ui:Label text="FREE" class="card-price-bottom text-teal" />
                         </ui:Button>
-                        <ui:Button name="card-ghost" class="weapon-card">
-                            <ui:Label text="GHOST" class="card-wep-name" />
-                            <ui:Label text="¤ 500" class="card-wep-cost" />
-                            <ui:Label text="BUY" class="card-status-badge" />
+
+                        <ui:Button name="card-shorty" class="weapon-item-card">
+                            <ui:VisualElement class="card-text-header">
+                                <ui:Label text="SHORTY" class="card-wep-title" />
+                                <ui:Label text="¤ 300" class="card-wep-cost" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="card-gun-silhouette wep-shorty" />
                         </ui:Button>
-                        <ui:Button name="card-sheriff" class="weapon-card">
-                            <ui:Label text="SHERIFF" class="card-wep-name" />
-                            <ui:Label text="¤ 800" class="card-wep-cost" />
-                            <ui:Label text="BUY" class="card-status-badge" />
+
+                        <ui:Button name="card-frenzy" class="weapon-item-card weapon-item-card--selected">
+                            <ui:VisualElement class="card-text-header">
+                                <ui:Label text="FRENZY" class="card-wep-title font-bold" />
+                                <ui:Label text="¤ 450" class="card-wep-cost" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="card-gun-silhouette wep-frenzy" />
+                        </ui:Button>
+
+                        <ui:Button name="card-ghost" class="weapon-item-card">
+                            <ui:VisualElement class="card-text-header">
+                                <ui:Label text="GHOST" class="card-wep-title" />
+                                <ui:Label text="¤ 500" class="card-wep-cost" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="card-gun-silhouette wep-ghost" />
+                        </ui:Button>
+
+                        <ui:Button name="card-sheriff" class="weapon-item-card">
+                            <ui:VisualElement class="card-text-header">
+                                <ui:Label text="SHERIFF" class="card-wep-title" />
+                                <ui:Label text="¤ 800" class="card-wep-cost" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="card-gun-silhouette wep-sheriff" />
                         </ui:Button>
                     </ui:VisualElement>
 
-                    <!-- Column 2: SMGs & Shotguns -->
-                    <ui:VisualElement class="category-col">
-                        <ui:Label text="SMG &amp; SHOTGUN" class="category-header" />
-                        <ui:Button name="card-spectre" class="weapon-card">
-                            <ui:Label text="SPECTRE" class="card-wep-name" />
-                            <ui:Label text="¤ 1,600" class="card-wep-cost" />
-                            <ui:Label text="BUY" class="card-status-badge" />
+                    <!-- Sub-column 2: SMGS & SHOTGUNS -->
+                    <ui:VisualElement class="catalog-column smg-shotgun-col">
+                        <ui:Label text="SMGS" class="column-header-title" />
+                        <ui:Button name="card-stinger" class="weapon-item-card">
+                            <ui:VisualElement class="card-text-header">
+                                <ui:Label text="STINGER" class="card-wep-title" />
+                                <ui:Label text="¤ 1,100" class="card-wep-cost" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="card-gun-silhouette wep-stinger" />
+                        </ui:Button>
+
+                        <ui:Button name="card-spectre" class="weapon-item-card">
+                            <ui:VisualElement class="card-text-header">
+                                <ui:Label text="SPECTRE" class="card-wep-title" />
+                                <ui:Label text="¤ 1,600" class="card-wep-cost" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="card-gun-silhouette wep-spectre" />
+                        </ui:Button>
+
+                        <ui:Label text="SHOTGUNS" class="column-header-title margin-top-sub" />
+                        <ui:Button name="card-bucky" class="weapon-item-card">
+                            <ui:VisualElement class="card-text-header">
+                                <ui:Label text="BUCKY" class="card-wep-title" />
+                                <ui:Label text="¤ 850" class="card-wep-cost" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="card-gun-silhouette wep-bucky" />
+                        </ui:Button>
+
+                        <ui:Button name="card-judge" class="weapon-item-card">
+                            <ui:VisualElement class="card-text-header">
+                                <ui:Label text="JUDGE" class="card-wep-title" />
+                                <ui:Label text="¤ 1,850" class="card-wep-cost" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="card-gun-silhouette wep-judge" />
                         </ui:Button>
                     </ui:VisualElement>
 
-                    <!-- Column 3: Rifles -->
-                    <ui:VisualElement class="category-col">
-                        <ui:Label text="RIFLES" class="category-header" />
-                        <ui:Button name="card-vandal" class="weapon-card weapon-card-featured">
-                            <ui:Label text="VANDAL" class="card-wep-name font-bold" />
-                            <ui:Label text="¤ 2,900" class="card-wep-cost" />
-                            <ui:Label text="1-TAP HEAD" class="card-sub-tag" />
+                    <!-- Sub-column 3: RIFLES -->
+                    <ui:VisualElement class="catalog-column rifles-col">
+                        <ui:Label text="RIFLES" class="column-header-title" />
+                        <ui:Button name="card-bulldog" class="weapon-item-card">
+                            <ui:VisualElement class="card-text-header">
+                                <ui:Label text="BULLDOG" class="card-wep-title" />
+                                <ui:Label text="¤ 2,050" class="card-wep-cost" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="card-gun-silhouette wep-bulldog" />
                         </ui:Button>
-                        <ui:Button name="card-phantom" class="weapon-card">
-                            <ui:Label text="PHANTOM" class="card-wep-name" />
-                            <ui:Label text="¤ 2,900" class="card-wep-cost" />
-                            <ui:Label text="SILENCED" class="card-sub-tag" />
+
+                        <ui:Button name="card-guardian" class="weapon-item-card">
+                            <ui:VisualElement class="card-text-header">
+                                <ui:Label text="GUARDIAN" class="card-wep-title" />
+                                <ui:Label text="¤ 2,250" class="card-wep-cost" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="card-gun-silhouette wep-guardian" />
+                        </ui:Button>
+
+                        <ui:Button name="card-phantom" class="weapon-item-card weapon-item-card--owned">
+                            <ui:VisualElement class="card-text-header">
+                                <ui:Label text="OWNED" class="card-status-badge text-teal" />
+                                <ui:Label text="PHANTOM" class="card-wep-title font-bold" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="card-gun-silhouette wep-phantom" />
+                            <ui:Label text="¤ 2,900" class="card-price-bottom" />
+                        </ui:Button>
+
+                        <ui:Button name="card-vandal" class="weapon-item-card">
+                            <ui:VisualElement class="card-text-header">
+                                <ui:Label text="VANDAL" class="card-wep-title font-bold" />
+                                <ui:Label text="¤ 2,900" class="card-wep-cost" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="card-gun-silhouette wep-vandal" />
                         </ui:Button>
                     </ui:VisualElement>
 
-                    <!-- Column 4: Snipers -->
-                    <ui:VisualElement class="category-col">
-                        <ui:Label text="SNIPERS" class="category-header" />
-                        <ui:Button name="card-operator" class="weapon-card weapon-card-sniper">
-                            <ui:Label text="OPERATOR" class="card-wep-name font-bold text-gold" />
-                            <ui:Label text="¤ 4,700" class="card-wep-cost text-gold" />
-                            <ui:Label text="HIGH IMPACT" class="card-sub-tag" />
+                    <!-- Sub-column 4: SNIPER & HEAVY -->
+                    <ui:VisualElement class="catalog-column sniper-heavy-col">
+                        <ui:Label text="SNIPER" class="column-header-title" />
+                        <ui:Button name="card-marshal" class="weapon-item-card">
+                            <ui:VisualElement class="card-text-header">
+                                <ui:Label text="MARSHAL" class="card-wep-title" />
+                                <ui:Label text="¤ 950" class="card-wep-cost" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="card-gun-silhouette wep-marshal" />
+                        </ui:Button>
+
+                        <ui:Button name="card-operator" class="weapon-item-card">
+                            <ui:VisualElement class="card-text-header">
+                                <ui:Label text="OPERATOR" class="card-wep-title font-bold text-gold" />
+                                <ui:Label text="¤ 4,700" class="card-wep-cost text-gold" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="card-gun-silhouette wep-operator" />
+                        </ui:Button>
+
+                        <ui:Label text="HEAVY" class="column-header-title margin-top-sub" />
+                        <ui:Button name="card-ares" class="weapon-item-card">
+                            <ui:VisualElement class="card-text-header">
+                                <ui:Label text="ARES" class="card-wep-title" />
+                                <ui:Label text="¤ 1,600" class="card-wep-cost" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="card-gun-silhouette wep-ares" />
+                        </ui:Button>
+
+                        <ui:Button name="card-odin" class="weapon-item-card">
+                            <ui:VisualElement class="card-text-header">
+                                <ui:Label text="ODIN" class="card-wep-title" />
+                                <ui:Label text="¤ 3,200" class="card-wep-cost" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="card-gun-silhouette wep-odin" />
                         </ui:Button>
                     </ui:VisualElement>
 
-                    <!-- Column 5: Armor & Shields -->
-                    <ui:VisualElement class="category-col">
-                        <ui:Label text="ARMOR" class="category-header" />
-                        <ui:Button name="card-shield-light" class="weapon-card">
-                            <ui:Label text="LIGHT SHIELD" class="card-wep-name" />
-                            <ui:Label text="¤ 400" class="card-wep-cost" />
-                            <ui:Label text="+25 HP" class="card-sub-tag text-teal" />
+                    <!-- Sub-column 5: ARMOR -->
+                    <ui:VisualElement class="catalog-column armor-col">
+                        <ui:Label text="ARMOR" class="column-header-title" />
+                        
+                        <ui:Button name="card-shield-light" class="armor-item-card">
+                            <ui:VisualElement class="armor-icon-box shield-light" />
+                            <ui:Label text="¤ 400" class="armor-cost-text" />
+                            <ui:Label text="LIGHT SHIELDS" class="armor-name-text" />
                         </ui:Button>
-                        <ui:Button name="card-shield-heavy" class="weapon-card">
-                            <ui:Label text="HEAVY SHIELD" class="card-wep-name font-bold" />
-                            <ui:Label text="¤ 1,000" class="card-wep-cost" />
-                            <ui:Label text="+50 HP" class="card-sub-tag text-teal" />
+
+                        <ui:Button name="card-shield-heavy" class="armor-item-card armor-item-card--owned">
+                            <ui:VisualElement class="armor-icon-box shield-heavy" />
+                            <ui:Label text="50 / 50" class="armor-hp-owned-text text-teal" />
+                            <ui:Label text="OWNED" class="armor-owned-badge text-teal" />
+                            <ui:Label text="HEAVY SHIELDS" class="armor-name-text" />
+                        </ui:Button>
+                    </ui:VisualElement>
+
+                </ui:VisualElement>
+
+                <!-- ZONE 6: ABILITIES PANEL (BOTTOM ROW UNDER WEAPON GRID) -->
+                <ui:VisualElement name="abilities-panel" class="abilities-strip-container">
+                    <ui:Label text="ABILITIES" class="abilities-header-title" />
+                    <ui:VisualElement class="abilities-card-row">
+                        <!-- Ability 1: Barrier Orb -->
+                        <ui:Button name="btn-buy-ability-c" class="ability-slot-card">
+                            <ui:VisualElement class="ability-icon-circle ability-barrier" />
+                            <ui:VisualElement class="ability-text-block">
+                                <ui:Label text="FULL" class="ability-status-badge text-teal" />
+                                <ui:Label text="BARRIER ORB" class="ability-name-label" />
+                                <ui:Label text="¤ 400" class="ability-cost-label" />
+                            </ui:VisualElement>
+                        </ui:Button>
+
+                        <!-- Ability 2: Slow Orb -->
+                        <ui:Button name="btn-buy-ability-q" class="ability-slot-card">
+                            <ui:VisualElement class="ability-icon-circle ability-slow" />
+                            <ui:VisualElement class="ability-text-block">
+                                <ui:Label text="FULL" class="ability-status-badge text-teal" />
+                                <ui:Label text="SLOW ORB" class="ability-name-label" />
+                                <ui:Label text="¤ 200" class="ability-cost-label" />
+                            </ui:VisualElement>
+                        </ui:Button>
+
+                        <!-- Ability 3: Healing Orb -->
+                        <ui:Button name="btn-buy-ability-e" class="ability-slot-card">
+                            <ui:VisualElement class="ability-icon-circle ability-heal" />
+                            <ui:VisualElement class="ability-text-block">
+                                <ui:Label text="FULL" class="ability-status-badge text-teal" />
+                                <ui:Label text="HEALING ORB" class="ability-name-label" />
+                                <ui:Label text="FREE" class="ability-cost-label text-teal" />
+                            </ui:VisualElement>
                         </ui:Button>
                     </ui:VisualElement>
                 </ui:VisualElement>
 
-                <!-- Abilities Purchase Bar -->
-                <ui:Label text="ABILITIES" class="section-title-label margin-top-10" />
-                <ui:VisualElement class="abilities-buy-row">
-                    <ui:Button name="btn-buy-ability-c" class="ability-buy-card">
-                        <ui:Label text="BARRIER [C]" class="ability-title" />
-                        <ui:Label text="¤ 400" class="ability-cost" />
-                        <ui:Label text="FULL" class="ability-charges text-teal" />
-                    </ui:Button>
-                    <ui:Button name="btn-buy-ability-q" class="ability-buy-card">
-                        <ui:Label text="SLOW ORB [Q]" class="ability-title" />
-                        <ui:Label text="¤ 200" class="ability-cost" />
-                        <ui:Label text="1 / 2" class="ability-charges" />
-                    </ui:Button>
-                    <ui:Button name="btn-buy-ability-e" class="ability-buy-card">
-                        <ui:Label text="SIGNATURE [E]" class="ability-title" />
-                        <ui:Label text="FREE" class="ability-cost text-teal" />
-                        <ui:Label text="READY" class="ability-charges text-teal" />
-                    </ui:Button>
-                </ui:VisualElement>
             </ui:VisualElement>
 
-            <!-- ── RIGHT COLUMN: WEAPON INSPECTION & SPECS ── -->
-            <ui:VisualElement name="right-panel" class="panel-right">
-                <ui:VisualElement class="preview-header-box">
-                    <ui:Label name="lbl-inspect-name" text="VANDAL" class="inspect-title" />
-                    <ui:Label name="lbl-inspect-type" text="RIFLE • FULL AUTOMATIC" class="inspect-subtitle" />
+            <!-- ── ZONE 4: RIGHT DETAIL PANEL (CHI TIẾT VŨ KHÍ, ~22% WIDTH) ── -->
+            <ui:VisualElement name="detail-panel" class="detail-panel-col">
+                <ui:Label text="CHI TIẾT VŨ KHÍ" class="detail-header-tag" />
+
+                <!-- Large Weapon Render / Preview Box -->
+                <ui:VisualElement class="preview-render-box">
+                    <ui:VisualElement name="preview-large-image" class="preview-gun-img wep-frenzy" />
                 </ui:VisualElement>
 
-                <ui:VisualElement class="specs-data-card">
-                    <ui:Label text="WEAPON METRICS" class="specs-section-header" />
-                    <ui:VisualElement class="spec-row">
-                        <ui:Label text="Fire Rate" class="spec-label" />
-                        <ui:Label name="lbl-inspect-firerate" text="9.52 rounds/sec" class="spec-val" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="spec-row">
-                        <ui:Label text="Magazine Capacity" class="spec-label" />
-                        <ui:Label name="lbl-inspect-mag" text="25 rounds" class="spec-val" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="spec-row">
-                        <ui:Label text="Reload Duration" class="spec-label" />
-                        <ui:Label name="lbl-inspect-reload" text="2.5 sec" class="spec-val" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="spec-row">
-                        <ui:Label text="Wall Penetration" class="spec-label" />
-                        <ui:Label name="lbl-inspect-penetration" text="Medium" class="spec-val" />
-                    </ui:VisualElement>
+                <!-- Weapon Title -->
+                <ui:Label name="lbl-inspect-name" text="FRENZY" class="detail-gun-title" />
+                <ui:Label name="lbl-inspect-type" text="SIDEARM • FULL AUTOMATIC" class="detail-gun-category" />
+
+                <!-- Primary Fire Specs Box -->
+                <ui:VisualElement class="specs-section-box">
+                    <ui:Label text="Primary Fire" class="specs-box-heading" />
+                    <ui:Label name="lbl-inspect-firemode" text="• Full Automatic" class="specs-bullet-line" />
+                    <ui:Label name="lbl-inspect-firerate" text="• Fire Rate: 10.0 rounds per second" class="specs-bullet-line" />
                 </ui:VisualElement>
 
-                <ui:VisualElement class="damage-matrix-card">
-                    <ui:Label text="DAMAGE PROFILE" class="specs-section-header" />
-                    <ui:VisualElement class="damage-row">
-                        <ui:Label text="Headshot (1-Tap)" class="spec-label text-gold font-bold" />
-                        <ui:Label name="lbl-inspect-head" text="160 HP" class="spec-val text-gold font-bold" />
+                <!-- Damage Profile Matrix Box -->
+                <ui:VisualElement class="specs-section-box">
+                    <ui:Label text="Damage:" class="specs-box-heading" />
+                    <ui:Label name="lbl-damage-near" text="Head: 78 | Torso: 26 | Legs: 22 (0–20m)" class="specs-damage-line" />
+                    <ui:Label name="lbl-damage-far" text="Head: 63 | Torso: 21 | Legs: 17 (20–50m)" class="specs-damage-line" />
+                </ui:VisualElement>
+
+                <!-- Magazine & Wall Penetration Metrics -->
+                <ui:VisualElement class="specs-section-box">
+                    <ui:VisualElement class="metric-line">
+                        <ui:Label text="Magazine Capacity:" class="metric-label" />
+                        <ui:Label name="lbl-inspect-mag" text="13" class="metric-value font-bold" />
                     </ui:VisualElement>
-                    <ui:VisualElement class="damage-row">
-                        <ui:Label text="Body Hit" class="spec-label" />
-                        <ui:Label name="lbl-inspect-body" text="40 HP" class="spec-val" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="damage-row">
-                        <ui:Label text="Leg Hit" class="spec-label" />
-                        <ui:Label name="lbl-inspect-legs" text="34 HP" class="spec-val" />
+                    <ui:VisualElement class="metric-line">
+                        <ui:Label text="Wall Penetration:" class="metric-label" />
+                        <ui:Label name="lbl-inspect-penetration" text="Low" class="metric-value font-bold" />
                     </ui:VisualElement>
                 </ui:VisualElement>
 
-                <ui:Button name="btn-action-buy" text="BUY VANDAL (¤ 2,900)" class="btn-buy-action" />
+                <!-- Primary Action Buy Button -->
+                <ui:Button name="btn-action-buy" text="BUY FRENZY (¤ 450)" class="btn-buy-primary-action" />
             </ui:VisualElement>
+
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

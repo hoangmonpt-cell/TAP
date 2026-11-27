@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04b5b4fa6fb74ee4bb9b3efe9a65cfab, type: 3}
+  m_Name: Frenzy
+  m_EditorClassIdentifier: VStrike.Core::VStrike.Weapons.WeaponData
+  _weaponName: Frenzy
+  _category: 0
+  _cost: 450
+  _weaponPrefab: {fileID: 0}
+  _fireRate: 0.1
+  _maxRange: 100
+  _isAutomatic: 1
+  _isSilenced: 0
+  _damageHead: 78
+  _damageBody: 26
+  _damageLegs: 22
+  _spreadIdle: 0.003
+  _spreadWalk: 0.006
+  _spreadRun: 0.065
+  _spreadAirborne: 0.12
+  _recoilPitchKick: 0.75
+  _recoilYawKickRange: 0.25
+  _magazineCapacity: 13
+  _maxReserveAmmo: 75
+  _reloadDuration: 1.5
+  _viewmodelOffset: {x: 0, y: 0, z: 0}
+  _viewmodelEuler: {x: 0, y: 0, z: 0}
+  _viewmodelScale: 1
