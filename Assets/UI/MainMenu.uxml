@@ -1,0 +1,351 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/MainMenu.uss" />
+
+    <!-- ════════════════════════════════════════════════════════════════
+         ROOT: MAIN SCREEN CONTAINER
+         ════════════════════════════════════════════════════════════════ -->
+    <ui:VisualElement name="main-menu-root" class="main-screen-root">
+
+        <!-- ── BACKGROUND LAYER ── -->
+        <ui:VisualElement name="background-layer" class="background-layer">
+            <ui:VisualElement name="background-image" class="background-image" />
+            <ui:VisualElement name="background-vignette" class="background-vignette" />
+        </ui:VisualElement>
+
+        <!-- ════════════════════════════════════════════════════════════════
+             01. TOP NAVIGATION BAR (Height ~4-5% / 48-60px)
+             ════════════════════════════════════════════════════════════════ -->
+        <ui:VisualElement name="top-navigation" class="top-navigation-bar">
+            
+            <!-- Left Navigation Group: Logo, PLAY CTA, Navigation Tabs -->
+            <ui:VisualElement name="nav-left-group" class="nav-left-group">
+                <!-- V-Strike Logo Icon -->
+                <ui:VisualElement name="game-logo" class="game-logo-icon" />
+
+                <!-- Prominent "CHƠI" Tab (Active State) -->
+                <ui:Button name="btn-nav-play" text="CHƠI" class="nav-tab-btn nav-tab-play active" />
+
+                <!-- Navigation Links -->
+                <ui:VisualElement name="nav-links-row" class="nav-links-row">
+                    <ui:Button name="btn-nav-agents" text="ĐẶC VỤ" class="nav-tab-btn" />
+                    <ui:Button name="btn-nav-career" text="SỰ NGHIỆP" class="nav-tab-btn" />
+                    <ui:Button name="btn-nav-battlepass" text="BẬC TRẬN" class="nav-tab-btn" />
+                    <ui:Button name="btn-nav-collection" text="BỘ SƯU TẬP" class="nav-tab-btn" />
+                    <ui:Button name="btn-nav-store" text="CỬA HÀNG" class="nav-tab-btn" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Center Mission / Quests Indicators -->
+            <ui:VisualElement name="nav-center-group" class="nav-center-group">
+                <ui:VisualElement class="quest-pill">
+                    <ui:Label text="HÀNG NGÀY" class="quest-title" />
+                    <ui:VisualElement class="quest-diamond-badge">
+                        <ui:Label text="1" class="quest-badge-num" />
+                    </ui:VisualElement>
+                    <ui:Label name="lbl-daily-quest" text="0/4" class="quest-counter" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="quest-pill">
+                    <ui:Label text="NHIỆM VỤ" class="quest-title" />
+                    <ui:Label name="lbl-weekly-quest" text="0/3" class="quest-counter" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Right Resources & Settings -->
+            <ui:VisualElement name="nav-right-group" class="nav-right-group">
+                <!-- Message / Notification Count -->
+                <ui:VisualElement class="currency-item notif-item">
+                    <ui:VisualElement class="icon-mail" />
+                    <ui:Label name="lbl-notif-count" text="362" class="currency-text text-white" />
+                </ui:VisualElement>
+
+                <!-- Radianite Points -->
+                <ui:VisualElement class="currency-item">
+                    <ui:VisualElement class="icon-currency icon-rad" />
+                    <ui:Label name="lbl-rad-points" text="40" class="currency-text text-rad" />
+                </ui:VisualElement>
+
+                <!-- Valorant Points -->
+                <ui:VisualElement class="currency-item">
+                    <ui:VisualElement class="icon-currency icon-vp" />
+                    <ui:Label name="lbl-val-points" text="7.802" class="currency-text text-vp" />
+                </ui:VisualElement>
+
+                <!-- Settings Button -->
+                <ui:Button name="btn-settings" class="btn-icon-settings" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ════════════════════════════════════════════════════════════════
+             MAIN CONTENT ROW: LEFT (18%), CENTER (46%), RIGHT (16%), SOCIAL (5%)
+             ════════════════════════════════════════════════════════════════ -->
+        <ui:VisualElement name="main-content-row" class="main-content-row">
+
+            <!-- ── 02. LEFT GAME MODE PANEL (~18% Width) ── -->
+            <ui:VisualElement name="left-mode-panel" class="left-mode-panel">
+                
+                <!-- 18+ Warning Notice Badge -->
+                <ui:VisualElement name="notice-18plus-box" class="notice-18plus-box">
+                    <ui:VisualElement class="badge-18-icon" />
+                    <ui:Label text="Chơi quá 180 phút một ngày sẽ ảnh hưởng xấu đến sức khỏe" class="notice-18-text" />
+                </ui:VisualElement>
+
+                <!-- Mode Banner: ĐẤU THƯỜNG -->
+                <ui:VisualElement name="mode-banner-card" class="mode-banner-card">
+                    <ui:VisualElement class="mode-banner-thumbnail" />
+                    <ui:VisualElement class="mode-banner-overlay">
+                        <ui:VisualElement class="mode-header-row">
+                            <ui:VisualElement class="mode-rank-icon" />
+                            <ui:Label text="ĐẤU THƯỜNG" class="mode-title-text" />
+                        </ui:VisualElement>
+                        <ui:Label text="TIÊU CHUẨN • 5V5 CHIẾN THUẬT" class="mode-subtitle-text" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <!-- Mode Controls List -->
+                <ui:VisualElement name="mode-controls-list" class="mode-controls-list">
+                    
+                    <!-- VÀO TRƯỜNG BẮN -->
+                    <ui:Button name="btn-practice-range" class="mode-action-btn">
+                        <ui:Label text="VÀO TRƯỜNG BẮN" class="mode-btn-label" />
+                        <ui:VisualElement class="mode-btn-icon icon-practice" />
+                    </ui:Button>
+
+                    <!-- MÃ TỔ ĐỘI -->
+                    <ui:Button name="btn-party-code" class="mode-action-btn">
+                        <ui:Label text="MÃ TỔ ĐỘI" class="mode-btn-label" />
+                        <ui:VisualElement class="mode-btn-icon icon-party-code" />
+                    </ui:Button>
+
+                    <!-- TỔ ĐỘI: ĐÓNG / MỞ -->
+                    <ui:Button name="btn-party-privacy" class="mode-action-btn">
+                        <ui:Label name="lbl-party-privacy" text="TỔ ĐỘI: ĐÓNG" class="mode-btn-label" />
+                        <ui:VisualElement class="mode-btn-icon icon-party-lock" />
+                    </ui:Button>
+
+                    <!-- RỜI TỔ ĐỘI -->
+                    <ui:Button name="btn-leave-party" class="mode-action-btn btn-leave">
+                        <ui:Label text="RỜI TỔ ĐỘI" class="mode-btn-label" />
+                        <ui:VisualElement class="mode-btn-icon icon-leave-party" />
+                    </ui:Button>
+                </ui:VisualElement>
+
+                <!-- Bottom Party Meta -->
+                <ui:VisualElement name="left-panel-footer" class="left-panel-footer">
+                    <ui:Label name="lbl-party-status" text="Tổ đội: 1/5 • Trưởng nhóm" class="party-status-indicator" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- ── 03. CENTRAL PARTY AREA & MATCHMAKING (~48% Width) ── -->
+            <ui:VisualElement name="center-party-area" class="center-party-area">
+                
+                <!-- Radiant Energy Beam Glow (Background Behind Cards) -->
+                <ui:VisualElement class="central-radiant-glow" />
+
+                <!-- 5 Party Slots Row -->
+                <ui:VisualElement name="party-slots-row" class="party-slots-row">
+                    
+                    <!-- Slot 01: Empty Slot Left Outer -->
+                    <ui:VisualElement name="party-slot-1" class="party-slot-chevron empty-slot">
+                        <ui:VisualElement class="slot-shield-body">
+                            <ui:VisualElement class="slot-plus-container">
+                                <ui:VisualElement class="slot-plus-icon" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="slot-pennant-tail" />
+                    </ui:VisualElement>
+
+                    <!-- Slot 02: Empty Slot Left Inner -->
+                    <ui:VisualElement name="party-slot-2" class="party-slot-chevron empty-slot">
+                        <ui:VisualElement class="slot-shield-body">
+                            <ui:VisualElement class="slot-plus-container">
+                                <ui:VisualElement class="slot-plus-icon" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="slot-pennant-tail" />
+                    </ui:VisualElement>
+
+                    <!-- Slot 03: CENTER MAIN PLAYER CARD -->
+                    <ui:VisualElement name="player-card-center" class="player-card-center">
+                        
+                        <!-- Top Header: Level Badge & Signal Status -->
+                        <ui:VisualElement class="player-card-top-header">
+                            <ui:VisualElement class="player-card-badge-container">
+                                <ui:VisualElement class="level-81-badge" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="player-card-signal-container">
+                                <ui:VisualElement class="wifi-signal-icon" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+
+                        <!-- Central Artwork (Chamber Reading Book) -->
+                        <ui:VisualElement name="player-art-frame" class="player-art-frame">
+                            <ui:VisualElement class="player-agent-artwork" />
+                            <ui:VisualElement class="player-art-gradient-shadow" />
+                            
+                            <!-- Tactical Corner Accents -->
+                            <ui:VisualElement class="corner-accent corner-top-left" />
+                            <ui:VisualElement class="corner-accent corner-top-right" />
+                            <ui:VisualElement class="corner-accent corner-bottom-left" />
+                            <ui:VisualElement class="corner-accent corner-bottom-right" />
+                        </ui:VisualElement>
+
+                        <!-- Player Card Info & Ready Status -->
+                        <ui:VisualElement name="player-card-info" class="player-card-info">
+                            <!-- SẴN SÀNG (READY) Glowing Cyan Pill -->
+                            <ui:VisualElement class="ready-status-pill">
+                                <ui:Label text="SẴN SÀNG" class="ready-status-text" />
+                            </ui:VisualElement>
+
+                            <!-- Player Identity -->
+                            <ui:Label name="lbl-player-name" text="Weve" class="player-display-name" />
+                            <ui:Label name="lbl-player-tag" text="#UwU" class="player-tagline" />
+
+                            <!-- Bottom Card Bar: Mic Status & Crown -->
+                            <ui:VisualElement class="card-controls-row">
+                                <ui:VisualElement class="crown-icon" />
+                                <ui:VisualElement class="mic-status-icon" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+
+                        <!-- Pointed Pennant Bottom -->
+                        <ui:VisualElement class="card-pennant-tail-center" />
+                    </ui:VisualElement>
+
+                    <!-- Slot 04: Empty Slot Right Inner -->
+                    <ui:VisualElement name="party-slot-4" class="party-slot-chevron empty-slot">
+                        <ui:VisualElement class="slot-shield-body">
+                            <ui:VisualElement class="slot-plus-container">
+                                <ui:VisualElement class="slot-plus-icon" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="slot-pennant-tail" />
+                    </ui:VisualElement>
+
+                    <!-- Slot 05: Empty Slot Right Outer -->
+                    <ui:VisualElement name="party-slot-5" class="party-slot-chevron empty-slot">
+                        <ui:VisualElement class="slot-shield-body">
+                            <ui:VisualElement class="slot-plus-container">
+                                <ui:VisualElement class="slot-plus-icon" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="slot-pennant-tail" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <!-- 05. MATCHMAKING BUTTON SECTION -->
+                <ui:VisualElement name="matchmaking-container" class="matchmaking-container">
+                    <ui:Button name="btn-find-match" text="TÌM TRẬN" class="btn-find-match">
+                        <ui:VisualElement class="btn-glow-layer" />
+                    </ui:Button>
+                    <ui:Label name="lbl-queue-timer" text="" class="queue-timer-text" style="display: none;" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- ── 06. RIGHT NEWS PANEL (~16% Width) ── -->
+            <ui:VisualElement name="right-news-panel" class="right-news-panel">
+                <ui:ScrollView name="news-scroll-view" class="news-scroll-view" show-vertical-scroller="false">
+                    
+                    <!-- Banner 1: Tiêu Biểu: Bộ Sưu Tập -->
+                    <ui:VisualElement name="card-news-featured" class="news-card">
+                        <ui:VisualElement class="news-img news-img-featured" />
+                        <ui:VisualElement class="news-meta-box">
+                            <ui:Label text="TIÊU BIỂU" class="news-category-tag text-gold" />
+                            <ui:Label text="BỘ SƯU TẬP NEON CYBER" class="news-title-text" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <!-- Banner 2: Thử Thách: Lỗi Hệ Thống -->
+                    <ui:VisualElement name="card-news-challenge" class="news-card">
+                        <ui:VisualElement class="news-img news-img-challenge" />
+                        <ui:VisualElement class="news-meta-box">
+                            <ui:Label text="THỬ THÁCH: LỖI HỆ THỐNG" class="news-category-tag text-cyan" />
+                            <ui:Label text="CẬP NHẬT MỚI: Đặt Spike tại trận thử thách nhận ngay +20 Vandal XP." class="news-desc-text" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <!-- Banner 3: VCT 2026 -->
+                    <ui:VisualElement name="card-news-vct" class="news-card">
+                        <ui:VisualElement class="news-img news-img-vct" />
+                        <ui:VisualElement class="news-meta-box">
+                            <ui:Label text="VCT TRONG NĂM 2026" class="news-category-tag text-red" />
+                            <ui:Label text="GIẢI ĐẤU TOÀN CẦU KHỞI TRANH" class="news-title-text" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <!-- Banner 4: Patch Notes -->
+                    <ui:VisualElement name="card-news-patch" class="news-card news-card-patch">
+                        <ui:Label text="THÔNG TIN CẬP NHẬT" class="news-patch-title" />
+                        <ui:Label text="PHIÊN BẢN v1.3.0 - TỐI ƯU CÂN BẰNG ĐẶC VỤ" class="news-patch-version" />
+                    </ui:VisualElement>
+                </ui:ScrollView>
+            </ui:VisualElement>
+
+            <!-- ── 07. SOCIAL TOOLBAR (Rightmost ~5% Width) ── -->
+            <ui:VisualElement name="social-toolbar" class="social-toolbar">
+                
+                <!-- Social Top: Friends Header -->
+                <ui:VisualElement class="social-header">
+                    <ui:VisualElement class="icon-social-friends" />
+                    <ui:Label name="lbl-online-friends-count" text="4" class="social-count-badge" />
+                </ui:VisualElement>
+
+                <!-- Friend Presence Avatars List -->
+                <ui:VisualElement name="friends-list" class="friends-list">
+                    
+                    <!-- Friend 1: Reyna (In Lobby) -->
+                    <ui:VisualElement class="friend-avatar-item">
+                        <ui:VisualElement class="friend-pic friend-reyna" />
+                        <ui:VisualElement class="presence-dot presence-lobby" />
+                    </ui:VisualElement>
+
+                    <!-- Friend 2: Jett (In Game) -->
+                    <ui:VisualElement class="friend-avatar-item">
+                        <ui:VisualElement class="friend-pic friend-jett" />
+                        <ui:VisualElement class="presence-dot presence-game" />
+                    </ui:VisualElement>
+
+                    <!-- Friend 3: Sova (In Game) -->
+                    <ui:VisualElement class="friend-avatar-item">
+                        <ui:VisualElement class="friend-pic friend-sova" />
+                        <ui:VisualElement class="presence-dot presence-game" />
+                    </ui:VisualElement>
+
+                    <!-- Friend 4: Sage (Online) -->
+                    <ui:VisualElement class="friend-avatar-item">
+                        <ui:VisualElement class="friend-pic friend-sage" />
+                        <ui:VisualElement class="presence-dot presence-lobby" />
+                    </ui:VisualElement>
+
+                    <!-- Friend 5: Phoenix (Away) -->
+                    <ui:VisualElement class="friend-avatar-item">
+                        <ui:VisualElement class="friend-pic friend-phoenix" />
+                        <ui:VisualElement class="presence-dot presence-away" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <!-- Social Bottom Actions -->
+                <ui:VisualElement class="social-footer">
+                    <ui:Button name="btn-social-add" class="social-action-btn icon-add-friend" />
+                    <ui:Button name="btn-social-party" class="social-action-btn icon-party-voice" />
+                    <ui:Button name="btn-social-chat" class="social-action-btn icon-chat" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ════════════════════════════════════════════════════════════════
+             DIALOG OVERLAYS / POPUPS (HIDDEN BY DEFAULT)
+             ════════════════════════════════════════════════════════════════ -->
+        <ui:VisualElement name="party-invite-modal" class="modal-backdrop" style="display: none;">
+            <ui:VisualElement class="modal-window">
+                <ui:Label text="MỜI ĐỒNG ĐỘI" class="modal-title" />
+                <ui:Label text="Mã tổ đội: VSTR-8829" class="modal-code" />
+                <ui:VisualElement class="modal-actions-row">
+                    <ui:Button name="btn-modal-add-bot" text="+ THÊM BOT V-STRIKE" class="modal-btn modal-btn-confirm" />
+                    <ui:Button name="btn-modal-close" text="ĐÓNG" class="modal-btn modal-btn-cancel" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,1017 @@
+/* ════════════════════════════════════════════════════════════════
+   V-STRIKE MAIN MENU & LOBBY STYLESHEET (UI TOOLKIT)
+   Faithful recreation of VALORANT Play Lobby layout & infographic
+   ════════════════════════════════════════════════════════════════ */
+
+:root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+    color: #F3F3F0;
+    -unity-font-definition: initial;
+}
+
+/* ── Utility Classes & Color Tokens ── */
+.text-white { color: #FFFFFF; }
+.text-gold  { color: #D9BD74; }
+.text-cyan  { color: #39E6D0; }
+.text-red   { color: #FF4655; }
+.text-muted { color: #A7B2BA; }
+
+.font-bold {
+    -unity-font-style: bold;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   ROOT CONTAINER & BACKGROUND
+   ════════════════════════════════════════════════════════════════ */
+.main-screen-root {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+    background-color: #0B1118;
+    display: flex;
+    flex-direction: column;
+}
+
+.background-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.background-image {
+    width: 100%;
+    height: 100%;
+    background-image: url("project://database/Assets/UI/Textures/Lobby/lobby_bg_tactical.jpg");
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.background-vignette {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(6, 11, 16, 0.25);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   01. TOP NAVIGATION BAR (~5% Screen Height)
+   ════════════════════════════════════════════════════════════════ */
+.top-navigation-bar {
+    width: 100%;
+    height: 54px;
+    min-height: 50px;
+    max-height: 60px;
+    background-color: rgba(11, 17, 24, 0.92);
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(57, 230, 208, 0.18);
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: 20px;
+    padding-right: 24px;
+    z-index: 10;
+}
+
+/* Left Nav Group */
+.nav-left-group {
+    flex-direction: row;
+    align-items: center;
+    height: 100%;
+}
+
+.game-logo-icon {
+    width: 32px;
+    height: 32px;
+    margin-right: 18px;
+    background-image: url("project://database/Assets/UI/Textures/Lobby/icon_vstrike_logo.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.nav-links-row {
+    flex-direction: row;
+    align-items: center;
+    height: 100%;
+}
+
+.nav-tab-btn {
+    height: 100%;
+    padding-left: 18px;
+    padding-right: 18px;
+    background-color: transparent;
+    border-width: 0;
+    border-bottom-width: 3px;
+    border-bottom-color: transparent;
+    color: #A7B2BA;
+    font-size: 13px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+    transition-duration: 0.15s;
+}
+
+.nav-tab-btn:hover {
+    color: #FFFFFF;
+    background-color: rgba(255, 255, 255, 0.04);
+}
+
+.nav-tab-play {
+    font-size: 15px;
+    letter-spacing: 2px;
+}
+
+.nav-tab-play.active, .nav-tab-btn.active {
+    color: #FFFFFF;
+    border-bottom-color: #39E6D0;
+    background-color: rgba(57, 230, 208, 0.08);
+}
+
+/* Center Quest / Daily Indicators */
+.nav-center-group {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+}
+
+.quest-pill {
+    flex-direction: row;
+    align-items: center;
+    background-color: rgba(16, 28, 38, 0.6);
+    padding-left: 10px;
+    padding-right: 10px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    border-width: 1px;
+    border-color: rgba(167, 178, 186, 0.15);
+}
+
+.quest-title {
+    color: #A7B2BA;
+    font-size: 10px;
+    -unity-font-style: bold;
+    margin-right: 6px;
+    letter-spacing: 0.5px;
+}
+
+.quest-diamond-badge {
+    width: 16px;
+    height: 16px;
+    background-color: #D9BD74;
+    rotate: 45deg;
+    align-items: center;
+    justify-content: center;
+    margin-right: 8px;
+}
+
+.quest-badge-num {
+    rotate: -45deg;
+    font-size: 9px;
+    color: #0B1118;
+    -unity-font-style: bold;
+}
+
+.quest-counter {
+    color: #F3F3F0;
+    font-size: 11px;
+    -unity-font-style: bold;
+}
+
+/* Right Nav Group */
+.nav-right-group {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+}
+
+.currency-item {
+    flex-direction: row;
+    align-items: center;
+    background-color: rgba(16, 28, 38, 0.65);
+    padding-left: 8px;
+    padding-right: 10px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    border-width: 1px;
+    border-color: rgba(217, 189, 116, 0.2);
+}
+
+.icon-currency {
+    width: 18px;
+    height: 18px;
+    margin-right: 6px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.icon-vp { background-image: url("project://database/Assets/UI/Textures/Lobby/curr_vp.png"); }
+.icon-rad { background-image: url("project://database/Assets/UI/Textures/Lobby/curr_rad.png"); }
+.icon-creds { background-image: url("project://database/Assets/UI/Textures/Lobby/curr_creds.png"); }
+
+.currency-text {
+    font-size: 12px;
+    -unity-font-style: bold;
+}
+
+.text-rad { color: #E68228; }
+.text-vp  { color: #F3F3F0; }
+
+.notif-item {
+    border-color: rgba(167, 178, 186, 0.2);
+}
+
+.icon-mail {
+    width: 16px;
+    height: 16px;
+    margin-right: 6px;
+    background-image: url("project://database/Assets/UI/Textures/Lobby/icon_party_code.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.btn-icon-settings {
+    width: 28px;
+    height: 28px;
+    background-color: transparent;
+    border-width: 0;
+    background-image: url("project://database/Assets/UI/Textures/Lobby/icon_practice.png");
+    -unity-background-scale-mode: scale-to-fit;
+    opacity: 0.8;
+}
+
+.btn-icon-settings:hover {
+    opacity: 1.0;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   MAIN CONTENT ROW (FLEX ROW: LEFT, CENTER, RIGHT, SOCIAL)
+   ════════════════════════════════════════════════════════════════ */
+.main-content-row {
+    flex-grow: 1;
+    width: 100%;
+    flex-direction: row;
+    position: relative;
+    padding: 16px 0 16px 20px;
+    overflow: hidden;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   02. LEFT GAME MODE PANEL (~18% Width)
+   ════════════════════════════════════════════════════════════════ */
+.left-mode-panel {
+    width: 18%;
+    min-width: 250px;
+    max-width: 340px;
+    height: 100%;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding-right: 14px;
+    z-index: 5;
+}
+
+/* 18+ Notice */
+.notice-18plus-box {
+    flex-direction: row;
+    align-items: center;
+    background-color: rgba(18, 16, 12, 0.7);
+    border-width: 1px;
+    border-color: rgba(217, 189, 116, 0.5);
+    padding: 6px 8px;
+    margin-bottom: 14px;
+}
+
+.badge-18-icon {
+    width: 44px;
+    height: 24px;
+    margin-right: 8px;
+    background-image: url("project://database/Assets/UI/Textures/Lobby/badge_18plus.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.notice-18-text {
+    flex-grow: 1;
+    font-size: 9.5px;
+    color: #D9BD74;
+    white-space: normal;
+}
+
+/* Mode Banner: ĐẤU THƯỜNG */
+.mode-banner-card {
+    width: 100%;
+    height: 130px;
+    position: relative;
+    border-width: 1px;
+    border-color: rgba(57, 230, 208, 0.4);
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+
+.mode-banner-thumbnail {
+    width: 100%;
+    height: 100%;
+    background-image: url("project://database/Assets/UI/Textures/Lobby/mode_banner_ascent.jpg");
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.mode-banner-overlay {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    height: 60px;
+    background-color: rgba(10, 16, 24, 0.88);
+    padding: 6px 12px;
+    justify-content: center;
+}
+
+.mode-header-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.mode-rank-icon {
+    width: 16px;
+    height: 16px;
+    margin-right: 6px;
+    background-image: url("project://database/Assets/UI/Textures/Lobby/badge_level_81.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.mode-title-text {
+    color: #F3F3F0;
+    font-size: 14px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+}
+
+.mode-subtitle-text {
+    color: #39E6D0;
+    font-size: 10px;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+}
+
+/* Mode Action Buttons */
+.mode-controls-list {
+    flex-direction: column;
+    gap: 6px;
+}
+
+.mode-action-btn {
+    height: 38px;
+    background-color: rgba(16, 28, 38, 0.75);
+    border-width: 1px;
+    border-color: rgba(167, 178, 186, 0.2);
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: 14px;
+    padding-right: 12px;
+    transition-duration: 0.15s;
+}
+
+.mode-action-btn:hover {
+    background-color: rgba(23, 40, 51, 0.95);
+    border-color: #39E6D0;
+}
+
+.mode-btn-label {
+    color: #F3F3F0;
+    font-size: 11.5px;
+    -unity-font-style: bold;
+    letter-spacing: 0.5px;
+}
+
+.mode-btn-icon {
+    width: 18px;
+    height: 18px;
+    opacity: 0.85;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.icon-practice { background-image: url("project://database/Assets/UI/Textures/Lobby/icon_practice.png"); }
+.icon-party-code { background-image: url("project://database/Assets/UI/Textures/Lobby/icon_party_code.png"); }
+.icon-party-lock { background-image: url("project://database/Assets/UI/Textures/Lobby/icon_party_lock.png"); }
+.icon-leave-party { background-image: url("project://database/Assets/UI/Textures/Lobby/icon_leave_party.png"); }
+
+.btn-leave:hover {
+    border-color: #FF4655;
+    background-color: rgba(255, 70, 85, 0.15);
+}
+
+.left-panel-footer {
+    margin-top: auto;
+    padding-top: 10px;
+}
+
+.party-status-indicator {
+    color: #A7B2BA;
+    font-size: 11px;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   03. CENTRAL PARTY AREA (~48% Width)
+   ════════════════════════════════════════════════════════════════ */
+.center-party-area {
+    flex-grow: 1;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    padding-bottom: 12px;
+}
+
+.central-radiant-glow {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    left: 50%;
+    top: 45%;
+    translate: -50% -50%;
+    background-color: rgba(217, 189, 116, 0.04);
+}
+
+/* Party Slots Row */
+.party-slots-row {
+    width: 100%;
+    flex-grow: 1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding-top: 10px;
+}
+
+/* Empty Chevron Slots (Pennant Shape) */
+.party-slot-chevron {
+    width: 12%;
+    min-width: 90px;
+    max-width: 130px;
+    height: 400px;
+    position: relative;
+    flex-direction: column;
+    align-items: center;
+}
+
+.slot-shield-body {
+    width: 100%;
+    height: 350px;
+    background-color: rgba(16, 28, 38, 0.4);
+    border-width: 1px;
+    border-bottom-width: 0;
+    border-color: rgba(167, 178, 186, 0.25);
+    align-items: center;
+    justify-content: center;
+    transition-duration: 0.2s;
+}
+
+.party-slot-chevron:hover .slot-shield-body {
+    background-color: rgba(23, 40, 51, 0.6);
+    border-color: #39E6D0;
+}
+
+.slot-plus-container {
+    width: 44px;
+    height: 44px;
+    border-width: 1px;
+    border-color: rgba(167, 178, 186, 0.35);
+    align-items: center;
+    justify-content: center;
+    transition-duration: 0.2s;
+}
+
+.party-slot-chevron:hover .slot-plus-container {
+    border-color: #39E6D0;
+    scale: 1.1;
+}
+
+.slot-plus-icon {
+    width: 24px;
+    height: 24px;
+    background-image: url("project://database/Assets/UI/Textures/Lobby/icon_plus.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+/* Pointed Chevron Bottom Tail */
+.slot-pennant-tail {
+    width: 100%;
+    height: 45px;
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    border-color: rgba(167, 178, 186, 0.25);
+    background-color: rgba(16, 28, 38, 0.4);
+    border-bottom-left-radius: 40px;
+    border-bottom-right-radius: 40px;
+}
+
+.party-slot-chevron:hover .slot-pennant-tail {
+    border-color: #39E6D0;
+    background-color: rgba(23, 40, 51, 0.6);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   04. MAIN PLAYER CARD (CENTER)
+   ════════════════════════════════════════════════════════════════ */
+.player-card-center {
+    width: 26%;
+    min-width: 220px;
+    max-width: 290px;
+    height: 480px;
+    position: relative;
+    flex-direction: column;
+    align-items: center;
+    z-index: 8;
+}
+
+/* Top Header: Badge 81 & Signal */
+.player-card-top-header {
+    width: 100%;
+    height: 38px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin-bottom: 4px;
+}
+
+.player-card-badge-container {
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+}
+
+.level-81-badge {
+    width: 42px;
+    height: 42px;
+    background-image: url("project://database/Assets/UI/Textures/Lobby/badge_level_81.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.player-card-signal-container {
+    position: absolute;
+    right: 14px;
+    width: 24px;
+    height: 24px;
+    align-items: center;
+    justify-content: center;
+}
+
+.wifi-signal-icon {
+    width: 20px;
+    height: 20px;
+    background-image: url("project://database/Assets/UI/Textures/Lobby/icon_wifi_bars.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+/* Art Frame */
+.player-art-frame {
+    width: 100%;
+    height: 320px;
+    position: relative;
+    border-width: 2px;
+    border-color: #D9BD74;
+    overflow: hidden;
+    background-color: #121A24;
+}
+
+.player-agent-artwork {
+    width: 100%;
+    height: 100%;
+    background-image: url("project://database/Assets/UI/Textures/Lobby/player_card_chamber.jpg");
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.player-art-gradient-shadow {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 90px;
+    background-color: rgba(11, 17, 24, 0.85);
+}
+
+/* Corner Accents */
+.corner-accent {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-color: #39E6D0;
+}
+
+.corner-top-left {
+    top: 4px;
+    left: 4px;
+    border-left-width: 2px;
+    border-top-width: 2px;
+}
+
+.corner-top-right {
+    top: 4px;
+    right: 4px;
+    border-right-width: 2px;
+    border-top-width: 2px;
+}
+
+.corner-bottom-left {
+    bottom: 4px;
+    left: 4px;
+    border-left-width: 2px;
+    border-bottom-width: 2px;
+}
+
+.corner-bottom-right {
+    bottom: 4px;
+    right: 4px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+}
+
+/* Player Info Box */
+.player-card-info {
+    width: 100%;
+    background-color: rgba(16, 28, 38, 0.95);
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-color: #D9BD74;
+    align-items: center;
+    padding-top: 8px;
+    padding-bottom: 6px;
+}
+
+.ready-status-pill {
+    background-color: rgba(57, 230, 208, 0.15);
+    border-width: 1px;
+    border-color: #39E6D0;
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-top: 3px;
+    padding-bottom: 3px;
+    margin-bottom: 6px;
+}
+
+.ready-status-text {
+    color: #39E6D0;
+    font-size: 11px;
+    -unity-font-style: bold;
+    letter-spacing: 1.5px;
+}
+
+.player-display-name {
+    color: #FFFFFF;
+    font-size: 16px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+}
+
+.player-tagline {
+    color: #A7B2BA;
+    font-size: 11px;
+    margin-top: 1px;
+    margin-bottom: 4px;
+}
+
+.card-controls-row {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+.crown-icon {
+    width: 14px;
+    height: 14px;
+    background-image: url("project://database/Assets/UI/Textures/Lobby/badge_level_81.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.mic-status-icon {
+    width: 16px;
+    height: 16px;
+    background-image: url("project://database/Assets/UI/Textures/Lobby/icon_mic.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.card-pennant-tail-center {
+    width: 100%;
+    height: 38px;
+    background-color: rgba(16, 28, 38, 0.95);
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-color: #D9BD74;
+    border-bottom-left-radius: 35px;
+    border-bottom-right-radius: 35px;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   05. MATCHMAKING BUTTON SECTION
+   ════════════════════════════════════════════════════════════════ */
+.matchmaking-container {
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    margin-top: 12px;
+}
+
+.btn-find-match {
+    width: 280px;
+    height: 52px;
+    background-color: #FF4655;
+    border-width: 2px;
+    border-color: #FFA3AB;
+    border-radius: 2px;
+    color: #FFFFFF;
+    font-size: 16px;
+    -unity-font-style: bold;
+    letter-spacing: 2px;
+    align-items: center;
+    justify-content: center;
+    transition-duration: 0.15s;
+}
+
+.btn-find-match:hover {
+    background-color: #FF5E6C;
+    border-color: #FFFFFF;
+    scale: 1.02;
+}
+
+.btn-find-match:active {
+    background-color: #D63443;
+    scale: 0.98;
+}
+
+.btn-find-match.searching {
+    background-color: #101C26;
+    border-color: #39E6D0;
+    color: #39E6D0;
+}
+
+.queue-timer-text {
+    color: #39E6D0;
+    font-size: 12px;
+    -unity-font-style: bold;
+    margin-top: 6px;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   06. RIGHT NEWS PANEL (~16% Width)
+   ════════════════════════════════════════════════════════════════ */
+.right-news-panel {
+    width: 16%;
+    min-width: 220px;
+    max-width: 300px;
+    height: 100%;
+    padding-left: 8px;
+    padding-right: 12px;
+    z-index: 5;
+}
+
+.news-scroll-view {
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+}
+
+.news-card {
+    width: 100%;
+    background-color: rgba(16, 28, 38, 0.85);
+    border-width: 1px;
+    border-color: rgba(167, 178, 186, 0.2);
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition-duration: 0.15s;
+}
+
+.news-card:hover {
+    border-color: #D9BD74;
+    scale: 1.02;
+}
+
+.news-img {
+    width: 100%;
+    height: 100px;
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.news-img-featured { background-image: url("project://database/Assets/UI/Textures/Lobby/news_featured_weapons.jpg"); }
+.news-img-challenge { background-image: url("project://database/Assets/UI/Textures/Lobby/news_challenge_glitch.jpg"); }
+.news-img-vct { background-image: url("project://database/Assets/UI/Textures/Lobby/news_vct_tournament.jpg"); }
+
+.news-meta-box {
+    padding: 8px 10px;
+}
+
+.news-category-tag {
+    font-size: 9px;
+    -unity-font-style: bold;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+}
+
+.news-title-text {
+    color: #F3F3F0;
+    font-size: 11px;
+    -unity-font-style: bold;
+}
+
+.news-desc-text {
+    color: #A7B2BA;
+    font-size: 9.5px;
+    white-space: normal;
+}
+
+.news-card-patch {
+    padding: 10px 12px;
+    background-color: rgba(16, 28, 38, 0.9);
+    border-color: rgba(57, 230, 208, 0.3);
+}
+
+.news-patch-title {
+    color: #39E6D0;
+    font-size: 10px;
+    -unity-font-style: bold;
+    letter-spacing: 0.5px;
+}
+
+.news-patch-version {
+    color: #F3F3F0;
+    font-size: 10.5px;
+    -unity-font-style: bold;
+    margin-top: 2px;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   07. SOCIAL TOOLBAR (Rightmost ~5% Width)
+   ════════════════════════════════════════════════════════════════ */
+.social-toolbar {
+    width: 54px;
+    height: 100%;
+    background-color: rgba(11, 17, 24, 0.94);
+    border-left-width: 1px;
+    border-left-color: rgba(167, 178, 186, 0.15);
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    padding-bottom: 12px;
+    z-index: 10;
+}
+
+.social-header {
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.icon-social-friends {
+    width: 22px;
+    height: 22px;
+    background-image: url("project://database/Assets/UI/Textures/Lobby/icon_party_code.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.social-count-badge {
+    color: #39E6D0;
+    font-size: 10px;
+    -unity-font-style: bold;
+    margin-top: 2px;
+}
+
+.friends-list {
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+}
+
+.friend-avatar-item {
+    width: 36px;
+    height: 36px;
+    position: relative;
+}
+
+.friend-pic {
+    width: 36px;
+    height: 36px;
+    -unity-background-scale-mode: scale-to-fit;
+    border-radius: 18px;
+}
+
+.friend-reyna { background-image: url("project://database/Assets/UI/Textures/Lobby/friend_reyna.png"); }
+.friend-jett  { background-image: url("project://database/Assets/UI/Textures/Lobby/friend_jett.png"); }
+.friend-sova  { background-image: url("project://database/Assets/UI/Textures/Lobby/friend_sova.png"); }
+.friend-sage  { background-image: url("project://database/Assets/UI/Textures/Lobby/friend_sage.png"); }
+.friend-phoenix { background-image: url("project://database/Assets/UI/Textures/Lobby/friend_phoenix.png"); }
+
+.presence-dot {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 5px;
+    border-width: 1px;
+    border-color: #0B1118;
+}
+
+.presence-lobby { background-color: #39E6D0; }
+.presence-game  { background-color: #4AA0E6; }
+.presence-away  { background-color: #D9BD74; }
+
+.social-footer {
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+}
+
+.social-action-btn {
+    width: 30px;
+    height: 30px;
+    background-color: transparent;
+    border-width: 0;
+    opacity: 0.75;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.social-action-btn:hover {
+    opacity: 1.0;
+    scale: 1.1;
+}
+
+.icon-add-friend { background-image: url("project://database/Assets/UI/Textures/Lobby/icon_plus.png"); }
+.icon-party-voice { background-image: url("project://database/Assets/UI/Textures/Lobby/icon_mic.png"); }
+.icon-chat { background-image: url("project://database/Assets/UI/Textures/Lobby/icon_party_code.png"); }
+
+/* ════════════════════════════════════════════════════════════════
+   MODAL DIALOG (INVITE / PARTY CODE)
+   ════════════════════════════════════════════════════════════════ */
+.modal-backdrop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(5, 8, 12, 0.75);
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+
+.modal-window {
+    width: 380px;
+    background-color: #101C26;
+    border-width: 2px;
+    border-color: #39E6D0;
+    padding: 20px;
+    align-items: center;
+}
+
+.modal-title {
+    color: #F3F3F0;
+    font-size: 16px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+.modal-code {
+    color: #D9BD74;
+    font-size: 14px;
+    -unity-font-style: bold;
+    margin-bottom: 18px;
+}
+
+.modal-actions-row {
+    flex-direction: row;
+    gap: 12px;
+}
+
+.modal-btn {
+    height: 36px;
+    padding-left: 14px;
+    padding-right: 14px;
+    border-width: 1px;
+    font-size: 12px;
+    -unity-font-style: bold;
+}
+
+.modal-btn-confirm {
+    background-color: #39E6D0;
+    border-color: #39E6D0;
+    color: #0B1118;
+}
+
+.modal-btn-cancel {
+    background-color: transparent;
+    border-color: #A7B2BA;
+    color: #A7B2BA;
+}
